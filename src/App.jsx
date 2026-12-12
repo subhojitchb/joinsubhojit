@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { profile, sections, skills, projects, upcoming, journey } from './data.js'
+import { profile, sections, skills, projects, upcoming } from './data.js'
 gsap.registerPlugin(ScrollTrigger)
 
 const THEMES = { dark: ['#16171a', '#ebe6da', '#a39e92'], graphite: ['#212226', '#ebe6da', '#a8a396'], paper: ['#ebe6da', '#1a1b1e', '#6b665b'] }
@@ -39,8 +39,7 @@ export default function App() {
       gsap.utils.toArray('.hd').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
       gsap.fromTo('.sw', { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.about-text', start: 'top 75%', end: 'bottom 55%', scrub: true } })
       gsap.from('.skill-col', { y: 50, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.skills-grid', start: 'top 80%' } })
-      gsap.to('.line-fill', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 60%', end: 'bottom 60%', scrub: true } })
-      gsap.utils.toArray('.shot').forEach(el => gsap.fromTo(el.querySelector('.shot-in'), { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: el, scrub: true } }))
+      gsap.utils.toArray('.shot').forEach(el => gsap.fromTo(el.querySelector('.shot-in'), { yPercent: -3 }, { yPercent: 3, ease: 'none', scrollTrigger: { trigger: el, scrub: true } }))
       gsap.utils.toArray('.ch-text > *').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }))
       gsap.utils.toArray('.chapter-name').forEach(el => gsap.from(el.querySelectorAll('.ch'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: el, start: 'top 85%' } }))
     }, root)
@@ -109,13 +108,6 @@ export default function App() {
           <p className="soon"><span className="dot" aria-hidden="true" /> Coming soon</p>
           <p className="big">Areas I intend to learn. None of these is an existing strength.</p>
           <ul className="up">{upcoming.map(([t, n]) => <li key={t}><h3>{t}</h3><p>{n}</p><span className="soon sm"><span className="dot" aria-hidden="true" /> Coming soon</span></li>)}</ul>
-        </section>
-
-        <section id="journey" data-theme="graphite" className="pad">
-          <h2 className="hd"><Words text="Journey so far" /></h2>
-          <ol className="timeline"><span className="line"><span className="line-fill" /></span>
-            {journey.map(j => <li key={j.title} className={j.future ? 'future' : ''}><h3>{j.title}</h3><p>{j.note}</p></li>)}
-          </ol>
         </section>
 
         <section id="contact" data-theme="paper" className="pad">
