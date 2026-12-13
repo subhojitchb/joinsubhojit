@@ -49,6 +49,7 @@ export default function App() {
       gsap.fromTo('.mq1', { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
       gsap.fromTo('.mq2', { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
       gsap.utils.toArray('.shot-in img').forEach(img => gsap.fromTo(img, { clipPath: 'inset(0% 0% 100% 0% round 10px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 10px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: img, start: 'top 85%' } }))
+      gsap.fromTo('.pfp img', { clipPath: 'inset(0% 0% 100% 0% round 10px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 10px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: '.pfp', start: 'top 85%' } })
       gsap.from('.skill-col li', { opacity: 0, x: -24, duration: 0.8, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: '.skills-grid', start: 'top 80%' } })
       gsap.from('.up li', { y: 60, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.up', start: 'top 85%' } })
       gsap.from('.links li', { x: -40, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.links', start: 'top 88%' } })
@@ -93,7 +94,10 @@ export default function App() {
 
         <section id="about" data-theme="paper" className="pad">
           <div className="about-grid">
-            <h2 className="hd"><Words text="Learning by building." /></h2>
+            <div className="about-side">
+              <h2 className="hd"><Words text="Learning by building." /></h2>
+              <figure className="pfp"><img src="/pfp.webp" width="900" height="1125" alt="Portrait of Subhojit Chakraborty" loading="lazy" /></figure>
+            </div>
             <div className="about-text">
               <p><Words cls="sw" text="I love the moment an idea stops being a sketch and starts working in a browser. That is what I chase: pick a real problem, build a first version that actually runs, ship it, and learn from whatever breaks." /></p>
               <p><Words cls="sw" text="So far that has meant a multimodal mood estimator, a tool that makes you think twice before you buy, and a client-management product built around roles and separate data for every organisation. I work end to end: interfaces in React and Vite, data and sign-in with Supabase, deployment on Vercel, and privacy and security designed in from the start instead of bolted on." /></p>
