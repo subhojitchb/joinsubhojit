@@ -6,8 +6,8 @@ export const profile = {
   labs: 'https://joincuriositylabs.vercel.app',
 }
 export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['moodsync','MoodSync'],['hold','HOLD'],['clientflow','ClientFlow'],['upcoming','Upcoming'],['curiosity','Curiosity Labs'],['contact','Contact']]
-export const heroMeta = ['B.Tech · BCT', 'IoT · Cybersecurity · Blockchain', 'India', 'Co-founder, Curiosity Labs']
-export const aboutFacts = [['Based in', 'India'], ['Studying', 'B.Tech, BCT programme'], ['Specialising in', 'IoT, Cybersecurity and Blockchain Technology'], ['Interested in', 'Software, AI, product building, entrepreneurship'], ['Co-founder of', 'Curiosity Labs']]
+export const heroMeta = ['India', 'Co-founder, Curiosity Labs']
+export const aboutFacts = [['Based in', 'India'], ['Studying', 'B.Tech'], ['Specialising in', 'IoT, Cybersecurity and Blockchain Technology'], ['Interested in', 'Software, AI, product building, entrepreneurship'], ['Co-founder of', 'Curiosity Labs']]
 export const skills = [
   ['Comfortable working with', 'The languages and web basics I reach for first.', ['Python', 'Java', 'C', 'CSS', 'JavaScript', 'HTML']],
   ['Currently learning', 'Where I am actively putting in the hours.', ['AI systems']],

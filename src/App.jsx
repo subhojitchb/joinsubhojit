@@ -70,7 +70,7 @@ export default function App() {
       gsap.utils.toArray('.shot').forEach(el => {
         gsap.fromTo(el.querySelector('.shot-in'), { y: -24 }, { y: 24, ease: 'none', scrollTrigger: { trigger: el, scrub: true } })
         gsap.fromTo(el, { scale: 0.92 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, scrub: true, start: 'top bottom', end: 'center 60%' } })
-        gsap.fromTo(el.querySelector('img'), { clipPath: 'inset(0% 0% 100% 0% round 10px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 10px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } })
+        gsap.fromTo(el.querySelector('img'), { clipPath: 'inset(0% 0% 100% 0% round 0px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } })
       })
       gsap.utils.toArray('.ch-text > :not(.chapter-name)').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' } }))
       gsap.utils.toArray('.chapter-name').forEach((el, i) => {
@@ -92,7 +92,7 @@ export default function App() {
         const px = gsap.quickTo('.orbit img', 'x', { duration: 0.8, ease: 'power3' }), py = gsap.quickTo('.orbit img', 'y', { duration: 0.8, ease: 'power3' })
         addEventListener('mousemove', e => { px((e.clientX / innerWidth - 0.5) * 24); py((e.clientY / innerHeight - 0.5) * 24) }, { signal: ac.signal })
         gsap.utils.toArray('.shot').forEach(el => {
-          const img = el.querySelector('img'); gsap.set(img, { transformPerspective: 900 })
+          const img = el.querySelector('.browser'); gsap.set(img, { transformPerspective: 900 })
           const rx = gsap.quickTo(img, 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo(img, 'rotationY', { duration: 0.6, ease: 'power3' })
           el.addEventListener('mousemove', e => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 8) }, { signal: ac.signal })
           el.addEventListener('mouseleave', () => { rx(0); ry(0) }, { signal: ac.signal })
@@ -103,6 +103,8 @@ export default function App() {
           b.addEventListener('mouseleave', () => { bx(0); by(0) }, { signal: ac.signal })
         })
       }
+      gsap.from('.index li', { x: -30, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.index', start: 'top 85%' } })
+      gsap.from('.wordmark', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.foot', start: 'top 92%' } })
       mm = gsap.matchMedia()
       mm.add('(min-width: 900px)', () => { // each project pins, then the next slides over it as it recedes
         const chs = gsap.utils.toArray('.chapter')
@@ -171,11 +173,18 @@ export default function App() {
           </ol>
         </section>
 
+        <section className="pad work-intro">
+          <span className="rule" aria-hidden="true" />
+          <h2 className="hd"><Words text="Selected work" /></h2>
+          <p className="big">Three projects, each at a different stage. Open any one to jump straight to it.</p>
+          <ol className="index">{projects.map((p, i) => <li key={p.id}><button onClick={() => go(p.id)}><b>0{i + 1}</b><span className="ix-name">{p.name}</span><span className="ix-cat">{p.category}</span><span className="ix-status">{p.status}</span><Arrow /></button></li>)}</ol>
+        </section>
+
         {projects.map((p, i) => (
           <section id={p.id} key={p.id} data-theme={['lavender', 'lime', 'sage'][i]} className={'chapter c' + (i + 1)}>
             <div className="chapter-in">
               <div className="shot" role="img" aria-label={p.name + ' preview'}>
-                <div className="shot-in"><img src={p.shots[0]} alt={p.name + ' screenshot'} loading="lazy" /></div>
+                <div className="shot-in"><div className="browser"><div className="browser-bar" aria-hidden="true"><i /><i /><i /><span>{p.demo ? new URL(p.demo).host : p.name}</span></div><img src={p.shots[0]} alt={p.name + ' screenshot'} loading="lazy" /></div></div>
               </div>
               <div className="ch-text">
                 <p className="kicker">Project {'0' + (i + 1)} / 03</p>
@@ -231,6 +240,7 @@ export default function App() {
       </main>
 
       <footer className="foot">
+        <p className="wordmark" aria-hidden="true">Subhojit Chakraborty</p>
         <p>© 2026 Subhojit Chakraborty. All Rights Reserved.</p>
         <p>Design, code and content on this site are original work and may not be reproduced without permission.</p>
         <button onClick={() => go('top')}>Back to top</button>
