@@ -1,3 +1,4 @@
+// EDIT THIS FILE to update content. A null link renders nothing.
 export const profile = {
   name: 'Subhojit Chakraborty',
   email: 'subhojitchakrabortoi@gmail.com', // double-check spelling
@@ -5,30 +6,41 @@ export const profile = {
   labs: 'https://joincuriositylabs.vercel.app',
 }
 export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['moodsync','MoodSync'],['hold','HOLD'],['clientflow','ClientFlow'],['upcoming','Upcoming'],['curiosity','Curiosity Labs'],['contact','Contact']]
-export const skills = {
-  'Comfortable working with': ['Python', 'Java', 'C', 'CSS', 'JavaScript', 'HTML'],
-  'Currently learning': ['AI systems'],
-}
-// shots: files in /public/shots, e.g. ['/shots/moodsync-1.jpg']. Empty = a neutral frame is shown. Never invent previews.
-// Only fields you can stand behind. Items under `scope` are what the project is specified to include, not a claim it is finished.
+export const heroMeta = ['B.Tech · BCT', 'IoT · Cybersecurity · Blockchain', 'India', 'Co-founder, Curiosity Labs']
+export const aboutFacts = [['Based in', 'India'], ['Studying', 'B.Tech, BCT programme'], ['Specialising in', 'IoT, Cybersecurity and Blockchain Technology'], ['Interested in', 'Software, AI, product building, entrepreneurship'], ['Co-founder of', 'Curiosity Labs']]
+export const skills = [
+  ['Comfortable working with', 'The languages and web basics I reach for first.', ['Python', 'Java', 'C', 'CSS', 'JavaScript', 'HTML']],
+  ['Currently learning', 'Where I am actively putting in the hours.', ['AI systems']],
+]
+export const steps = [
+  ['Pick a real problem', 'Start with something people actually need help with.'],
+  ['Build a version that runs', 'A working first version beats a perfect plan.'],
+  ['Ship it', 'Put it online so it can be used, and judged.'],
+  ['Learn from what breaks', 'Fix it, then build the next one better.'],
+]
+// shots: files in /public/shots. stat/highlights/facts come from each project's scope, not from claims of being finished.
 export const projects = [
-  { id: 'moodsync', name: 'MoodSync', category: 'Multimodal mood estimate', status: 'Hackathon project',
+  { id: 'moodsync', name: 'MoodSync', category: 'Multimodal mood estimate', status: 'Hackathon project', tagline: 'Understand the moment.',
     purpose: 'Helps people explore how they feel by estimating mood from face, voice and text, then combining the signals.',
-    description: 'A privacy-first web app. It estimates one of eight moods, keeps a history with charts, and lets you correct its guess. It makes estimates, not diagnoses.',
-    scope: ['Face, voice and text modes, plus a combined mode', 'Eight moods with history and insights', 'Local processing; recordings are not saved'],
-    tech: ['HTML', 'CSS', 'JavaScript'], shots: ['/shots/moodsync.webp'], github: null, demo: 'https://what-is-ur-mood.vercel.app' },
-  { id: 'hold', name: 'HOLD', category: 'Purchase decisions', status: 'In development',
+    description: 'A privacy-first web app. It estimates a mood, keeps a history with charts, and lets you correct its guess. It makes estimates, never diagnoses.',
+    stat: { n: 8, label: 'moods in scope' }, highlights: ['Face', 'Voice', 'Text', 'Combined mode', 'History & charts', 'Insights', 'Correct its guess'],
+    facts: [['Kind', 'Web app'], ['Privacy', 'Processed on your device; recordings are not saved'], ['Approach', 'Estimates, not diagnoses'], ['Built with', 'HTML, CSS, JavaScript']],
+    shots: ['/shots/moodsync.webp'], github: null, demo: 'https://what-is-ur-mood.vercel.app' },
+  { id: 'hold', name: 'HOLD', category: 'Purchase decisions', status: 'In development', tagline: "Don't just want it. Know if it's worth it.",
     purpose: 'Helps young professionals decide whether something is worth buying before they buy it.',
-    description: 'A personal purchase-decision app built around a Want List, a 0–100 HOLD Score and a 24-hour rule. Everything stays in your browser.',
-    scope: ['Want List and 0–100 HOLD Score', 'Compare up to four products and a Reality Check', 'Work-hour cost calculator and a 24-hour timer'],
-    tech: ['Frontend only', 'localStorage'], shots: ['/shots/hold.webp'], github: null, demo: 'https://holditin.vercel.app' },
-  { id: 'clientflow', name: 'ClientFlow', category: 'CRM · SaaS', status: 'In development',
+    description: 'A personal purchase-decision app built around a Want List, a 0–100 HOLD Score and a 24-hour rule. No account, no email: everything stays in your browser.',
+    stat: { n: 4, label: 'verdict levels' }, highlights: ['Want List', 'HOLD Score', 'Compare up to 4', 'Reality Check', 'Work-hour cost', '24-hour rule', 'Buying personality', 'Export & import'],
+    facts: [['Kind', 'Web app, frontend only'], ['Data', 'Stays in your browser'], ['Accounts', 'None: no sign-up, no email'], ['Currency', 'INR (₹) by default']],
+    shots: ['/shots/hold.webp'], github: null, demo: 'https://holditin.vercel.app' },
+  { id: 'clientflow', name: 'ClientFlow', category: 'CRM · SaaS', status: 'In development', tagline: 'Every client. One clear view.',
     purpose: 'Gives small businesses, agencies and freelancers one place to manage clients and day-to-day operations.',
-    description: 'A multi-tenant client relationship platform with a database backend and role-based access. It is a live deployment still being built out.',
-    scope: ['Clients, leads and projects', 'Tasks, team roles and activity follow-ups', 'Reports, with row-level security across organisations'],
-    tech: ['React', 'TypeScript', 'Vite', 'Supabase'], shots: ['/shots/clientflow.webp'], github: null, demo: 'https://clientflowing.vercel.app' },
+    description: 'A multi-tenant client relationship platform with a database backend and role-based access. It is a live deployment that is still being built out.',
+    stat: { n: 9, label: 'modules in scope' }, highlights: ['Dashboard', 'Clients', 'Leads', 'Projects', 'Tasks', 'Team roles', 'Follow-ups', 'Reports'],
+    facts: [['Kind', 'Multi-tenant web app (PWA)'], ['Data', 'Supabase (PostgreSQL)'], ['Access', 'Owner, Admin and Member roles'], ['Security', 'Designed around row-level security'], ['Built with', 'React, TypeScript, Vite'], ['Brand', 'Powered by Curiosity Labs']],
+    shots: ['/shots/clientflow.webp'], github: null, demo: 'https://clientflowing.vercel.app' },
 ]
 export const upcoming = [
-  ['AI systems', 'Moving from using models to building systems around them.'],
-  ['Blockchain technology', 'Finding where it solves a real problem.'],
+  ['AI systems', 'Moving from using models to building systems around them.', 'Where AI is one part of a product, not the whole of it.'],
+  ['Blockchain technology', 'Finding where it solves a real problem.', 'Part of my B.Tech specialisation, so it pairs naturally with IoT and security.'],
 ]
+export const labsFacts = [['Role', 'Co-founder'], ['Stage', 'Early-stage'], ['Direction', 'Robotics'], ['Backs', 'ClientFlow, "Powered by Curiosity Labs"']]
