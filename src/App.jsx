@@ -35,7 +35,6 @@ export default function App() {
       gsap.timeline({ defaults: { ease: 'expo.out' } })
         .from('.ch', { yPercent: 115, rotate: 4, duration: 1.4, stagger: 0.045 })
         .from('.hero-sub, .hero-nav, .scroll-cue', { opacity: 0, y: 16, duration: 1, stagger: 0.12 }, '-=0.8')
-      gsap.to('.hero-name', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '#top', scrub: true, start: 'top top', end: 'bottom top' } })
       gsap.utils.toArray('.hd').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
       gsap.fromTo('.sw', { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.about-text', start: 'top 75%', end: 'bottom 55%', scrub: true } })
       gsap.from('.skill-col', { y: 50, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.skills-grid', start: 'top 80%' } })
