@@ -3,7 +3,7 @@ export const profile = {
   email: 'subhojitchakrabortoi@gmail.com', // double-check spelling
   github: 'https://github.com/subhojitchb',
 }
-export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['moodsync','Work'],['upcoming','Upcoming'],['contact','Contact']]
+export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['moodsync','MoodSync'],['hold','HOLD'],['clientflow','ClientFlow'],['upcoming','Upcoming'],['contact','Contact']]
 export const skills = {
   'Comfortable working with': ['HTML', 'CSS', 'JavaScript', 'React', 'Vite', 'GitHub', 'Vercel'],
   'Currently learning': ['Python', 'Flask', 'SQL', 'Supabase'],

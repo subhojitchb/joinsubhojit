@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -6,7 +6,7 @@ import { profile, sections, skills, projects, upcoming } from './data.js'
 gsap.registerPlugin(ScrollTrigger)
 
 const THEMES = { dark: ['#16171a', '#ebe6da', '#a39e92'], graphite: ['#212226', '#ebe6da', '#a8a396'], paper: ['#ebe6da', '#1a1b1e', '#6b665b'] }
-const Words = ({ text, cls = 'w' }) => text.split(' ').map((w, i) => <span className={cls === 'w' ? 'wm' : 'sw'} key={i}><span className={cls}>{w}&nbsp;</span></span>)
+const Words = ({ text, cls = 'w' }) => text.split(' ').map((w, i) => <Fragment key={i}>{cls === 'w' ? <span className="wm"><span className="w">{w}</span></span> : <span className="sw">{w}</span>}{' '}</Fragment>)
 
 export default function App() {
   const root = useRef(), lenis = useRef()
@@ -39,7 +39,7 @@ export default function App() {
       gsap.utils.toArray('.hd').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
       gsap.fromTo('.sw', { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.about-text', start: 'top 75%', end: 'bottom 55%', scrub: true } })
       gsap.from('.skill-col', { y: 50, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.skills-grid', start: 'top 80%' } })
-      gsap.utils.toArray('.shot').forEach(el => gsap.fromTo(el.querySelector('.shot-in'), { yPercent: -3 }, { yPercent: 3, ease: 'none', scrollTrigger: { trigger: el, scrub: true } }))
+      gsap.utils.toArray('.shot').forEach(el => gsap.fromTo(el.querySelector('.shot-in'), { y: -24 }, { y: 24, ease: 'none', scrollTrigger: { trigger: el, scrub: true } }))
       gsap.utils.toArray('.ch-text > *').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }))
       gsap.utils.toArray('.chapter-name').forEach(el => gsap.from(el.querySelectorAll('.ch'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: el, start: 'top 85%' } }))
     }, root)
@@ -56,7 +56,7 @@ export default function App() {
         <button className="brand" onClick={() => go('top')} aria-label="Back to top">SC</button>
         <button className="menu-btn" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
         <nav id="nav" className={open ? 'open' : ''} aria-label="Primary">
-          {sections.slice(1).map(([id, l]) => <button key={id} onClick={() => go(id)} aria-current={(id === 'moodsync' ? ['moodsync','hold','clientflow'].includes(active) : active === id) ? 'true' : undefined}>{l}</button>)}
+          {sections.slice(1).map(([id, l]) => <button key={id} onClick={() => go(id)} aria-current={active === id ? 'true' : undefined}>{l}</button>)}
         </nav>
       </header>
 
@@ -70,8 +70,14 @@ export default function App() {
         </section>
 
         <section id="about" data-theme="paper" className="pad">
-          <h2 className="hd"><Words text="Learning by building." /></h2>
-          <p className="about-text big"><Words cls="sw" text="I am an undergraduate B.Tech student in India, specialising in IoT, Cybersecurity and Blockchain Technology. I am drawn to software, AI and product building. I learn by implementing: pick an idea, build it, find out what I got wrong, and build it better. I am still early in that process, and I would rather show the work than claim expertise." /></p>
+          <div className="about-grid">
+            <h2 className="hd"><Words text="Learning by building." /></h2>
+            <div className="about-text">
+              <p><Words cls="sw" text="I love the moment an idea stops being a sketch and starts working in a browser. That is what I chase: pick a real problem, build a first version that actually runs, ship it, and learn from whatever breaks." /></p>
+              <p><Words cls="sw" text="So far that has meant a multimodal mood estimator, a tool that makes you think twice before you buy, and a client-management product built around roles and separate data for every organisation. I work end to end: interfaces in React and Vite, data and sign-in with Supabase, deployment on Vercel, and privacy and security designed in from the start instead of bolted on." /></p>
+              <p><Words cls="sw" text="I am a B.Tech student specialising in IoT, cybersecurity and blockchain, and I am still early, which is the fun part. Under the Curiosity Labs name I am also building towards robotics. Mostly I am curious, and I would rather prove it by building." /></p>
+            </div>
+          </div>
         </section>
 
         <section id="skills" data-theme="dark" className="pad">
@@ -89,6 +95,7 @@ export default function App() {
               <div className="shot-in">{p.shots.length ? <img src={p.shots[0]} alt={p.name + ' screenshot'} loading="lazy" /> : <span className="mono">{p.name[0]}</span>}</div>
             </div>
             <div className="ch-text">
+              <p className="kicker">Project {'0' + (i + 1)} / 03</p>
               <h2 className="chapter-name" aria-label={p.name}>{[...p.name].map((c, k) => <span className="mask" aria-hidden="true" key={k}><span className="ch">{c}</span></span>)}</h2>
               <p className="cat">{p.category}</p>
               <span className={'status ' + (p.status === 'Hackathon project' ? 's-hack' : 's-dev')}>{p.status}</span>
