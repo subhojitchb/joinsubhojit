@@ -14,7 +14,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let tick
+    let tick, mm
     if (!reduce) {
       lenis.current = new Lenis()
       lenis.current.on('scroll', ScrollTrigger.update)
@@ -33,16 +33,36 @@ export default function App() {
       gsap.to('.bar', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: 0.2, start: 0, end: 'max' } })
       // The one orchestrated moment: hero name rises out of its mask, then the rest settles in.
       gsap.timeline({ defaults: { ease: 'expo.out' } })
-        .from('.ch', { yPercent: 115, rotate: 4, duration: 1.4, stagger: 0.045 })
+        .from('.ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
         .from('.hero-sub, .hero-nav, .scroll-cue', { opacity: 0, y: 16, duration: 1, stagger: 0.12 }, '-=0.8')
-      gsap.utils.toArray('.hd').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
+      gsap.utils.toArray('.hd').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 130, duration: 1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
       gsap.fromTo('.sw', { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.about-text', start: 'top 75%', end: 'bottom 55%', scrub: true } })
       gsap.from('.skill-col', { y: 50, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.skills-grid', start: 'top 80%' } })
       gsap.utils.toArray('.shot').forEach(el => gsap.fromTo(el.querySelector('.shot-in'), { y: -24 }, { y: 24, ease: 'none', scrollTrigger: { trigger: el, scrub: true } }))
-      gsap.utils.toArray('.ch-text > *').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }))
-      gsap.utils.toArray('.chapter-name').forEach(el => gsap.from(el.querySelectorAll('.ch'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: el, start: 'top 85%' } }))
+      gsap.utils.toArray('.ch-text > :not(.chapter-name)').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }))
+      gsap.utils.toArray('.chapter-name').forEach(el => gsap.from(el.querySelectorAll('.ch'), { yPercent: 130, duration: 1.2, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: el, start: 'top 85%' } }))
+      const hero = { trigger: '#top', scrub: true, start: 'top top', end: 'bottom top' }
+      gsap.to('.line-mask:nth-child(1)', { xPercent: -7, ease: 'none', scrollTrigger: hero })
+      gsap.to('.line-mask:nth-child(2)', { xPercent: 7, ease: 'none', scrollTrigger: hero })
+      gsap.to('.hero-fade', { opacity: 0.1, y: -60, ease: 'none', scrollTrigger: hero })
+      gsap.to('.orbit', { scale: 1.8, rotate: 90, opacity: 0, ease: 'none', scrollTrigger: hero })
+      gsap.fromTo('.mq1', { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
+      gsap.fromTo('.mq2', { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
+      gsap.utils.toArray('.shot-in img').forEach(img => gsap.fromTo(img, { clipPath: 'inset(0% 0% 100% 0% round 10px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 10px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: img, start: 'top 85%' } }))
+      gsap.from('.skill-col li', { opacity: 0, x: -24, duration: 0.8, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: '.skills-grid', start: 'top 80%' } })
+      gsap.from('.up li', { y: 60, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.up', start: 'top 85%' } })
+      gsap.from('.links li', { x: -40, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.links', start: 'top 88%' } })
+      mm = gsap.matchMedia()
+      mm.add('(min-width: 900px)', () => { // each project pins, then the next slides over it as it recedes
+        const chs = gsap.utils.toArray('.chapter')
+        chs.forEach((el, i) => {
+          const next = chs[i + 1]; if (!next) return
+          ScrollTrigger.create({ trigger: el, start: 'bottom bottom', end: () => '+=' + innerHeight, pin: true, pinSpacing: false, invalidateOnRefresh: true })
+          gsap.to(el.querySelector('.chapter-in'), { scale: 0.92, opacity: 0.25, transformOrigin: '50% 0%', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
+        })
+      })
     }, root)
-    return () => { ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
+    return () => { mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
   }, [])
 
   const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el) : el.scrollIntoView() }
@@ -61,11 +81,14 @@ export default function App() {
 
       <main>
         <section id="top" data-theme="dark" className="hero">
+          <div className="orbit" aria-hidden="true" />
+          <div className="hero-fade">
           <h1 className="hero-name" aria-label={profile.name}>
             {['Subhojit', 'Chakraborty'].map(w => <span className="line-mask" aria-hidden="true" key={w}>{[...w].map((c, i) => <span className="ch" key={i}>{c}</span>)}</span>)}
           </h1>
           <p className="hero-sub">I explore ideas, experiment with technology and build things that solve problems.</p>
           <button className="scroll-cue" onClick={() => go('about')}>Scroll</button>
+          </div>
         </section>
 
         <section id="about" data-theme="paper" className="pad">
@@ -88,8 +111,14 @@ export default function App() {
           </div>
         </section>
 
+        <div className="marquee" aria-hidden="true">
+          <div className="mq mq1">{'MoodSync — HOLD — ClientFlow — '.repeat(4)}</div>
+          <div className="mq mq2">{'ClientFlow — HOLD — MoodSync — '.repeat(4)}</div>
+        </div>
+
         {projects.map((p, i) => (
           <section id={p.id} key={p.id} data-theme={i === 1 ? 'graphite' : 'dark'} className={'chapter c' + (i + 1)}>
+            <div className="chapter-in">
             <div className="shot" role="img" aria-label={p.shots.length ? p.name + ' preview' : p.name + ' preview area (screenshots to be added)'}>
               <div className="shot-in">{p.shots.length ? <img src={p.shots[0]} alt={p.name + ' screenshot'} loading="lazy" /> : <span className="mono">{p.name[0]}</span>}</div>
             </div>
@@ -106,6 +135,7 @@ export default function App() {
                 {p.demo && <a className="btn" href={p.demo} target="_blank" rel="noopener noreferrer">Visit live site</a>}
                 {p.github && <a className="btn ghost" href={p.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
               </div>
+            </div>
             </div>
           </section>))}
 
