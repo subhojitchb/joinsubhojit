@@ -2,8 +2,9 @@ export const profile = {
   name: 'Subhojit Chakraborty',
   email: 'subhojitchakrabortoi@gmail.com', // double-check spelling
   github: 'https://github.com/subhojitchb',
+  labs: 'https://joincuriositylabs.vercel.app',
 }
-export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['moodsync','MoodSync'],['hold','HOLD'],['clientflow','ClientFlow'],['upcoming','Upcoming'],['contact','Contact']]
+export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['moodsync','MoodSync'],['hold','HOLD'],['clientflow','ClientFlow'],['upcoming','Upcoming'],['curiosity','Curiosity Labs'],['contact','Contact']]
 export const skills = {
   'Comfortable working with': ['Python', 'Java', 'C', 'CSS', 'JavaScript', 'HTML'],
   'Currently learning': ['AI systems'],

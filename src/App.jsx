@@ -15,6 +15,7 @@ export default function App() {
   useLayoutEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     let tick, mm
+    const ac = new AbortController()
     if (!reduce) {
       lenis.current = new Lenis()
       lenis.current.on('scroll', ScrollTrigger.update)
@@ -47,13 +48,24 @@ export default function App() {
       gsap.to('.line-mask:nth-child(2)', { xPercent: 7, ease: 'none', scrollTrigger: hero })
       gsap.to('.hero-fade', { opacity: 0.1, y: -60, ease: 'none', scrollTrigger: hero })
       gsap.to('.orbit', { scale: 1.35, opacity: 0, ease: 'none', scrollTrigger: hero })
-      gsap.fromTo('.mq1', { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
-      gsap.fromTo('.mq2', { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
       gsap.utils.toArray('.shot-in img').forEach(img => gsap.fromTo(img, { clipPath: 'inset(0% 0% 100% 0% round 10px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 10px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: img, start: 'top 85%' } }))
-      gsap.fromTo('.pfp img', { clipPath: 'inset(0% 0% 100% 0% round 10px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 10px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: '.pfp', start: 'top 85%' } })
+      gsap.fromTo('.cl-logo', { rotate: -10, scale: 0.88 }, { rotate: 10, scale: 1, ease: 'none', scrollTrigger: { trigger: '.cl', scrub: true, start: 'top 90%', end: 'bottom 10%' } })
+      gsap.from('.cl-text > :not(.hd)', { y: 30, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.cl', start: 'top 70%' } })
       gsap.from('.skill-col li', { opacity: 0, x: -24, duration: 0.8, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: '.skills-grid', start: 'top 80%' } })
       gsap.from('.up li', { y: 60, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.up', start: 'top 85%' } })
       gsap.from('.links li', { x: -40, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.links', start: 'top 88%' } })
+      gsap.utils.toArray('.rule').forEach(r => gsap.from(r, { scaleX: 0, transformOrigin: 'left', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: r, start: 'top 92%' } }))
+      gsap.utils.toArray('.scope').forEach(ul => gsap.from(ul.children, { x: -24, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: ul, start: 'top 90%' } }))
+      if (matchMedia('(pointer: fine)').matches) { // pointer-reactive depth: hero portrait drifts, screenshots tilt
+        const px = gsap.quickTo('.orbit img', 'x', { duration: 0.8, ease: 'power3' }), py = gsap.quickTo('.orbit img', 'y', { duration: 0.8, ease: 'power3' })
+        addEventListener('mousemove', e => { px((e.clientX / innerWidth - 0.5) * 24); py((e.clientY / innerHeight - 0.5) * 24) }, { signal: ac.signal })
+        gsap.utils.toArray('.shot').forEach(el => {
+          const img = el.querySelector('img'); gsap.set(img, { transformPerspective: 900 })
+          const rx = gsap.quickTo(img, 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo(img, 'rotationY', { duration: 0.6, ease: 'power3' })
+          el.addEventListener('mousemove', e => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 8) }, { signal: ac.signal })
+          el.addEventListener('mouseleave', () => { rx(0); ry(0) }, { signal: ac.signal })
+        })
+      }
       mm = gsap.matchMedia()
       mm.add('(min-width: 900px)', () => { // each project pins, then the next slides over it as it recedes
         const chs = gsap.utils.toArray('.chapter')
@@ -64,7 +76,7 @@ export default function App() {
         })
       })
     }, root)
-    return () => { mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
+    return () => { ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
   }, [])
 
   const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el) : el.scrollIntoView() }
@@ -94,20 +106,21 @@ export default function App() {
         </section>
 
         <section id="about" data-theme="paper" className="pad">
+          <span className="rule" aria-hidden="true" />
           <div className="about-grid">
             <div className="about-side">
               <h2 className="hd"><Words text="Learning by building." /></h2>
-              <figure className="pfp"><img src="/pfp.webp" width="900" height="1125" alt="Portrait of Subhojit Chakraborty" loading="lazy" /></figure>
             </div>
             <div className="about-text">
               <p><Words cls="sw" text="I love the moment an idea stops being a sketch and starts working in a browser. That is what I chase: pick a real problem, build a first version that actually runs, ship it, and learn from whatever breaks." /></p>
               <p><Words cls="sw" text="So far that has meant a multimodal mood estimator, a tool that makes you think twice before you buy, and a client-management product built around roles and separate data for every organisation. I work end to end: interfaces in React and Vite, data and sign-in with Supabase, deployment on Vercel, and privacy and security designed in from the start instead of bolted on." /></p>
-              <p><Words cls="sw" text="I am a B.Tech student specialising in IoT, cybersecurity and blockchain, and I am still early, which is the fun part. Under the Curiosity Labs name I am also building towards robotics. Mostly I am curious, and I would rather prove it by building." /></p>
+              <p><Words cls="sw" text="I am a B.Tech student specialising in IoT, cybersecurity and blockchain, and I am still early, which is the fun part. I am also a co-founder of Curiosity Labs, where we are building towards robotics. Mostly I am curious, and I would rather prove it by building." /></p>
             </div>
           </div>
         </section>
 
         <section id="skills" data-theme="dark" className="pad">
+          <span className="rule" aria-hidden="true" />
           <h2 className="hd"><Words text="What I work with" /></h2>
           <div className="skills-grid">
             {Object.entries(skills).map(([tier, items]) => (
@@ -115,11 +128,6 @@ export default function App() {
                 <ul>{items.map(s => <li key={s}>{s}</li>)}</ul></div>))}
           </div>
         </section>
-
-        <div className="marquee" aria-hidden="true">
-          <div className="mq mq1">{'MoodSync — HOLD — ClientFlow — '.repeat(4)}</div>
-          <div className="mq mq2">{'ClientFlow — HOLD — MoodSync — '.repeat(4)}</div>
-        </div>
 
         {projects.map((p, i) => (
           <section id={p.id} key={p.id} data-theme={i === 1 ? 'graphite' : 'dark'} className={'chapter c' + (i + 1)}>
@@ -145,13 +153,29 @@ export default function App() {
           </section>))}
 
         <section id="upcoming" data-theme="paper" className="pad">
+          <span className="rule" aria-hidden="true" />
           <h2 className="hd"><Words text="Upcoming capabilities" /></h2>
           <p className="soon"><span className="dot" aria-hidden="true" /> Coming soon</p>
           <p className="big">Areas I intend to learn. None of these is an existing strength.</p>
           <ul className="up">{upcoming.map(([t, n]) => <li key={t}><h3>{t}</h3><p>{n}</p><span className="soon sm"><span className="dot" aria-hidden="true" /> Coming soon</span></li>)}</ul>
         </section>
 
+        <section id="curiosity" data-theme="graphite" className="pad">
+          <span className="rule" aria-hidden="true" />
+          <div className="cl">
+            <img className="cl-logo" src="/curiosity-labs.webp" width="640" height="640" alt="Curiosity Labs logo" loading="lazy" />
+            <div className="cl-text">
+              <p className="kicker">Co-founder</p>
+              <h2 className="hd"><Words text="Curiosity Labs" /></h2>
+              <p className="big">I am a co-founder of Curiosity Labs.</p>
+              <p>Curiosity Labs is a company we are building from the ground up. It is early-stage, with robotics as the direction we are heading towards, and it stands behind products like ClientFlow.</p>
+              <a className="btn" href={profile.labs} target="_blank" rel="noopener noreferrer">Visit Curiosity Labs</a>
+            </div>
+          </div>
+        </section>
+
         <section id="contact" data-theme="paper" className="pad">
+          <span className="rule" aria-hidden="true" />
           <h2 className="hd"><Words text="Contact" /></h2>
           <p className="big">Interested in what I'm building? Explore my work, follow my experiments and connect with me.</p>
           <ul className="links">
