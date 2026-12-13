@@ -42,10 +42,19 @@ export default function App() {
         onLeaveBack: () => gsap.to('.brand-pfp', { autoAlpha: 0, scale: 0.5, duration: reduce ? 0 : 0.3 }) })
       if (reduce) return
 
-      // opening curtain, then the hero
-      gsap.timeline().fromTo('.curtain span', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' })
-        .to('.curtain span', { opacity: 0, y: -20, duration: 0.4 }, '+=0.35').to('.curtain', { yPercent: -100, duration: 1, ease: 'expo.inOut' }).set('.curtain', { display: 'none' })
-      gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 1.9 })
+      // opening: the Curiosity Labs mark is drawn in along the rocket's path, then the curtain splits open onto the hero
+      lenis.current?.stop()
+      gsap.timeline({ onComplete: () => lenis.current?.start() })
+        .fromTo('.cmark-img', { '--m': '-20%', scale: 1.08 }, { '--m': '100%', scale: 1, duration: 1.9, ease: 'power2.inOut' }, 0)
+        .fromTo('.cring circle', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.9, ease: 'power2.inOut' }, 0)
+        .fromTo('.cglow', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 0.1)
+        .fromTo('.cname', { opacity: 0, letterSpacing: '0.9em' }, { opacity: 1, letterSpacing: '0.5em', duration: 1.2, ease: 'power3.out' }, 0.8)
+        .fromTo('.cline i', { scaleX: 0 }, { scaleX: 1, duration: 1.9, ease: 'power1.inOut' }, 0)
+        .to('.cmark', { scale: 1.12, opacity: 0, duration: 0.6, ease: 'power2.in' }, '+=0.35')
+        .to('.cp-top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '>-0.05')
+        .to('.cp-bot', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, '<')
+        .set('.curtain', { display: 'none' })
+      gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 2.9 })
         .from('.hero .ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
         .from('.orbit img', { scale: 1.25, opacity: 0, duration: 1.8 }, 0)
         .from('.hero-sub, .hero-meta li', { opacity: 0, y: 16, duration: 1, stagger: 0.1 }, '-=0.9')
@@ -122,7 +131,18 @@ export default function App() {
 
   return (
     <div ref={root}>
-      <div className="curtain" aria-hidden="true"><span>Subhojit Chakraborty</span></div>
+      <div className="curtain" aria-hidden="true">
+        <div className="cp cp-top" /><div className="cp cp-bot" />
+        <div className="cmark">
+          <div className="cstage">
+            <div className="cglow" />
+            <svg className="cring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" pathLength="1" /></svg>
+            <img className="cmark-img" src="/curiosity-mark.webp" width="700" height="700" alt="" />
+          </div>
+          <p className="cname">Curiosity Labs</p>
+          <span className="cline"><i /></span>
+        </div>
+      </div>
       <a className="skip" href="#about">Skip to content</a>
       <div className="bar" aria-hidden="true" />
       <header className="nav">
