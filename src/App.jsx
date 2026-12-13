@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { startRunner } from './runner.js'
 import { profile, sections, heroMeta, aboutFacts, skills, steps, projects, upcoming, labsFacts } from './data.js'
 gsap.registerPlugin(ScrollTrigger)
 
@@ -29,6 +30,7 @@ export default function App() {
       tick = t => lenis.current.raf(t * 1000); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0)
     }
     const html = document.documentElement
+    const stopRunner = startRunner(root.current.querySelector('.runner canvas'), { reduce })
     const ctx = gsap.context(() => {
       gsap.utils.toArray('[data-theme]').forEach(el => {
         const [bg, fg, mu, a] = THEMES[el.dataset.theme]
@@ -113,7 +115,7 @@ export default function App() {
         })
       }
       gsap.from('.index li', { x: -30, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.index', start: 'top 85%' } })
-      gsap.from('.wordmark', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.foot', start: 'top 92%' } })
+      gsap.from('.runner', { opacity: 0, y: 30, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 95%' } })
       mm = gsap.matchMedia()
       mm.add('(min-width: 900px)', () => { // each project pins, then the next slides over it as it recedes
         const chs = gsap.utils.toArray('.chapter')
@@ -124,7 +126,7 @@ export default function App() {
         })
       })
     }, root)
-    return () => { ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
+    return () => { stopRunner(); ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
   }, [])
 
   const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el) : el.scrollIntoView() }
@@ -260,10 +262,12 @@ export default function App() {
       </main>
 
       <footer className="foot">
-        <p className="wordmark" aria-hidden="true">Subhojit Chakraborty</p>
-        <p>© 2026 Subhojit Chakraborty. All Rights Reserved.</p>
-        <p>Design, code and content on this site are original work and may not be reproduced without permission.</p>
-        <button onClick={() => go('top')}>Back to top</button>
+        <div className="runner" aria-hidden="true"><canvas /></div>
+        <div className="foot-in">
+          <p>© 2026 Subhojit Chakraborty. All Rights Reserved.</p>
+          <p>Design, code and content on this site are original work and may not be reproduced without permission.</p>
+          <button onClick={() => go('top')}>Back to top</button>
+        </div>
       </footer>
     </div>
   )
