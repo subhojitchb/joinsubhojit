@@ -33,7 +33,8 @@ export default function App() {
       gsap.to('.bar', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: 0.2, start: 0, end: 'max' } })
       // The one orchestrated moment: hero name rises out of its mask, then the rest settles in.
       gsap.timeline({ defaults: { ease: 'expo.out' } })
-        .from('.ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
+        .from('.hero .ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
+        .from('.orbit img', { scale: 1.25, opacity: 0, duration: 1.8 }, 0)
         .from('.hero-sub, .hero-nav, .scroll-cue', { opacity: 0, y: 16, duration: 1, stagger: 0.12 }, '-=0.8')
       gsap.utils.toArray('.hd').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 130, duration: 1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
       gsap.fromTo('.sw', { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.about-text', start: 'top 75%', end: 'bottom 55%', scrub: true } })
@@ -45,7 +46,7 @@ export default function App() {
       gsap.to('.line-mask:nth-child(1)', { xPercent: -7, ease: 'none', scrollTrigger: hero })
       gsap.to('.line-mask:nth-child(2)', { xPercent: 7, ease: 'none', scrollTrigger: hero })
       gsap.to('.hero-fade', { opacity: 0.1, y: -60, ease: 'none', scrollTrigger: hero })
-      gsap.to('.orbit', { scale: 1.8, rotate: 90, opacity: 0, ease: 'none', scrollTrigger: hero })
+      gsap.to('.orbit', { scale: 1.35, opacity: 0, ease: 'none', scrollTrigger: hero })
       gsap.fromTo('.mq1', { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
       gsap.fromTo('.mq2', { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true, start: 'top bottom', end: 'bottom top' } })
       gsap.utils.toArray('.shot-in img').forEach(img => gsap.fromTo(img, { clipPath: 'inset(0% 0% 100% 0% round 10px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 10px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: img, start: 'top 85%' } }))
@@ -82,7 +83,7 @@ export default function App() {
 
       <main>
         <section id="top" data-theme="dark" className="hero">
-          <div className="orbit" aria-hidden="true" />
+          <div className="orbit"><img src="/hero.webp" width="800" height="800" alt="Portrait of Subhojit Chakraborty" /></div>
           <div className="hero-fade">
           <h1 className="hero-name" aria-label={profile.name}>
             {['Subhojit', 'Chakraborty'].map(w => <span className="line-mask" aria-hidden="true" key={w}>{[...w].map((c, i) => <span className="ch" key={i}>{c}</span>)}</span>)}

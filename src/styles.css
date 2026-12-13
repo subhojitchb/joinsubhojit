@@ -91,4 +91,5 @@ button,input,textarea{font:inherit;color:inherit}
 .orbit::after{content:'';position:absolute;inset:14%;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:50%}
 .marquee{overflow:hidden;padding:3rem 0;display:grid;gap:.4rem;position:relative;z-index:1}
 .mq{white-space:nowrap;width:max-content;font:clamp(2.5rem,7vw,6rem)/1.1 var(--d);color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--fg) 40%,transparent)}
-@media(prefers-reduced-motion:reduce){.orbit{display:none}}
+
+.orbit img{position:absolute;inset:14%;width:72%;height:72%;border-radius:50%;object-fit:cover}
