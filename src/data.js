@@ -5,7 +5,7 @@ export const profile = {
   github: 'https://github.com/subhojitchb',
   labs: 'https://joincuriositylabs.vercel.app',
 }
-export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['moodsync','MoodSync'],['hold','HOLD'],['clientflow','ClientFlow'],['upcoming','Upcoming'],['curiosity','Curiosity Labs'],['contact','Contact']]
+export const sections = [['top','Intro'],['about','About'],['skills','Capabilities'],['hats','Versatility'],['moodsync','MoodSync'],['hold','HOLD'],['clientflow','ClientFlow'],['upcoming','Upcoming'],['curiosity','Curiosity Labs'],['contact','Contact']]
 export const heroMeta = ['India', 'Co-founder, Curiosity Labs']
 export const aboutFacts = [['Based in', 'India'], ['Studying', 'B.Tech'], ['Specialising in', 'IoT, Cybersecurity and Blockchain Technology'], ['Interested in', 'Software, AI, product building, entrepreneurship'], ['Co-founder of', 'Curiosity Labs']]
 export const skills = [
@@ -44,3 +44,33 @@ export const upcoming = [
   ['Blockchain technology', 'Finding where it solves a real problem.', 'Part of my B.Tech specialisation, so it pairs naturally with IoT and security.'],
 ]
 export const labsFacts = [['Role', 'Co-founder'], ['Stage', 'Early-stage'], ['Direction', 'Robotics'], ['Backs', 'ClientFlow, "Powered by Curiosity Labs"']]
+
+export const hatsIntro = { kicker: 'Range', title: 'One builder, three hats.', sub: 'Software, marketing and product management are three sides of the same job: getting something useful into people\u2019s hands.' }
+export const hats = [
+  { id: 'build', prop: 'dev', label: 'Build', role: 'Software development',
+    blurb: 'I take an idea from a blank folder to something live on the internet: interface, data, sign-in and deployment.',
+    evidence: 'MoodSync, HOLD and ClientFlow are all live deployments I built end to end.',
+    value: 'Fewer hand-offs. One person can put a working prototype in front of users, then keep improving it.',
+    tags: ['Python', 'Java', 'C', 'JavaScript', 'HTML', 'CSS'] },
+  { id: 'spread', prop: 'mkt', label: 'Spread', role: 'Marketing',
+    blurb: 'I work out who a product is for, say what it does in one clear line, and put it where those people will see it.',
+    evidence: 'Every project has a one-line promise, like \u201cEvery client. One clear view.\u201d, and a page that says it.',
+    value: 'A product people understand in five seconds, and a technical teammate who can also write about it.',
+    tags: ['Positioning', 'Copywriting', 'Landing pages', 'Launch planning'] },
+  { id: 'shape', prop: 'pm', label: 'Shape', role: 'Product management',
+    blurb: 'I decide what to build and, just as importantly, what to leave out: scope, priorities, user flows and constraints.',
+    evidence: 'HOLD is deliberately frontend-only with no accounts. ClientFlow is split into modules with Owner, Admin and Member roles.',
+    value: 'The team builds the right thing first, and the plan stays small enough to actually ship.',
+    tags: ['Scoping', 'Prioritisation', 'User flows', 'Roadmaps'] },
+]
+export const hatsFinale = {
+  title: 'What it adds up to',
+  points: [['End-to-end ownership', 'From the first sketch to a deployed product, with fewer hand-offs.'], ['Clear thinking first', 'Problem, audience and scope are settled before the first line of code.'], ['Bridges the gap', 'I can talk to users and marketers, and I can read and write the code.'], ['Learns by shipping', 'Every new tool I pick up goes into a real project, not a tutorial.']],
+  note: 'I am early in my career, so you get energy, range and a builder\u2019s habits rather than a long CV.',
+}
+export const labsStages = [
+  ['Founded', 'Co-founded as an early-stage company.', 'done'],
+  ['Identity', 'Logo, brand and an animated intro created.', 'done'],
+  ['First product', 'ClientFlow is built under the Curiosity Labs name.', 'done'],
+  ['Direction', 'Robotics is where we are heading next.', 'next'],
+]

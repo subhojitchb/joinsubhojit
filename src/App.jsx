@@ -2,8 +2,8 @@ import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { startRunner } from './runner.js'
-import { profile, sections, heroMeta, aboutFacts, skills, steps, projects, upcoming, labsFacts } from './data.js'
+import { startRunner, startTrackRunner } from './runner.js'
+import { profile, sections, heroMeta, aboutFacts, skills, steps, projects, upcoming, labsFacts, hatsIntro, hats, hatsFinale, labsStages } from './data.js'
 gsap.registerPlugin(ScrollTrigger)
 
 const THEMES = {
@@ -11,9 +11,32 @@ const THEMES = {
   mint: ['#d6efe5', '#10312a', '#3f6b5e', '#0b6e54'], lavender: ['#e4dcff', '#241a4a', '#5b4f8f', '#5b36e0'],
   lime: ['#eaf3bf', '#1d2410', '#4e5a2a', '#3f6a00'], sage: ['#cfe5d6', '#10281c', '#3e6350', '#b8451a'],
   sky: ['#d3e7ff', '#0f2140', '#425a82', '#1f5fd0'], butter: ['#fff0c4', '#2a2108', '#6e5a1c', '#a14a08'],
-  peach: ['#ffd9c9', '#2d1409', '#7a4a37', '#b53d1a'],
+  night: ['#0f1430', '#ece9f5', '#9aa3c7', '#ffd36b'], peach: ['#ffd9c9', '#2d1409', '#7a4a37', '#b53d1a'],
 }
 const Words = ({ text, cls = 'w' }) => text.split(' ').map((w, i) => <Fragment key={i}>{cls === 'w' ? <span className="wm"><span className="w">{w}</span></span> : <span className="sw">{w}</span>}{' '}</Fragment>)
+
+const PROPS = {
+  dev: c => { const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h) }, O = '#241a24'
+    R(6, 3, 36, 24, O); R(7, 4, 34, 22, '#1b2038'); [[9, 7, 10, '#7fd1ff'], [13, 10, 16, '#ffd36b'], [13, 13, 9, '#ff7b9c'], [17, 16, 18, '#9be28c'], [13, 19, 12, '#7fd1ff'], [9, 22, 6, '#ffd36b']].forEach(([x, y, w, col]) => R(x, y, w, 2, col))
+    R(31, 22, 2, 3, '#f4f1ea'); R(21, 27, 6, 4, O); R(22, 27, 4, 3, '#8c93a1'); R(14, 31, 20, 2, O); R(15, 31, 18, 1, '#b8bec9')
+    R(38, 28, 6, 6, O); R(39, 29, 4, 4, '#e8384f'); R(44, 30, 2, 3, O); R(41, 25, 1, 2, '#d8d5cf'); R(39, 24, 1, 3, '#d8d5cf') },
+  mkt: c => { const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h) }, O = '#241a24'
+    R(6, 15, 8, 9, O); R(7, 16, 6, 7, '#e8384f'); R(8, 24, 3, 7, O)
+    for (let i = 0; i < 12; i++) { const h = 7 + i, y0 = Math.round(19 - h / 2); R(14 + i, y0, 1, h, '#e8384f'); R(14 + i, y0, 1, 1, O); R(14 + i, y0 + h - 1, 1, 1, O); if (i > 3 && i < 7) R(14 + i, y0 + 1, 1, h - 2, '#f4f1ea') }
+    R(26, 10, 1, 19, O); R(30, 16, 2, 6, '#ffd36b'); R(34, 13, 2, 12, '#ffd36b'); R(38, 10, 2, 18, '#ffd36b')
+    R(32, 31, 3, 4, '#46699e'); R(36, 28, 3, 7, '#46699e'); R(40, 24, 3, 11, '#8ce0c3'); R(44, 19, 3, 16, '#8ce0c3')
+    ;['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'].forEach((row, j) => [...row].forEach((ch, i) => ch === '#' && R(3 + i, 3 + j, 1, 1, '#ff7b9c'))) },
+  pm: c => { const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h) }, O = '#241a24'
+    R(4, 3, 40, 26, O); R(5, 4, 38, 24, '#f4f1ea'); R(8, 29, 2, 5, O); R(38, 29, 2, 5, O); R(17, 5, 1, 19, '#c9c3b8'); R(30, 5, 1, 19, '#c9c3b8')
+    R(6, 5, 10, 2, '#46699e'); R(19, 5, 10, 2, '#e8a33a'); R(32, 5, 10, 2, '#2fa36b')
+    ;[[7, 9, '#ffd36b'], [7, 16, '#ff9ecd'], [20, 9, '#9fc3e8'], [33, 9, '#ffd36b'], [33, 16, '#8ce0c3']].forEach(([x, y, col]) => { R(x, y, 8, 6, O); R(x + 1, y + 1, 6, 4, col); R(x + 2, y + 2, 4, 1, '#241a24') })
+    R(7, 25, 33, 1, O); R(39, 24, 1, 3, O); R(40, 25, 1, 1, O) },
+}
+function PixelProp({ kind }) {
+  const ref = useRef()
+  useLayoutEffect(() => { const c = ref.current.getContext('2d'); c.clearRect(0, 0, 48, 36); PROPS[kind](c) }, [kind])
+  return <canvas ref={ref} className="prop" width="48" height="36" aria-hidden="true" />
+}
 const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
 
 export default function App() {
@@ -97,7 +120,9 @@ export default function App() {
 
       gsap.from('.up li', { y: 60, opacity: 0, duration: 1.1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.up', start: 'top 85%' } })
       gsap.fromTo('.cl-logo', { rotate: -10, scale: 0.88 }, { rotate: 10, scale: 1, ease: 'none', scrollTrigger: { trigger: '.cl', scrub: true, start: 'top 90%', end: 'bottom 10%' } })
-      gsap.from('.cl-text > :not(.hd)', { y: 30, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.cl', start: 'top 70%' } })
+      gsap.fromTo('.stages-fill', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.stages', scrub: true, start: 'top 75%', end: 'bottom 55%' } })
+      gsap.from('.stage', { x: 30, opacity: 0, duration: 0.9, stagger: 0.18, ease: 'power3.out', scrollTrigger: { trigger: '.stages', start: 'top 80%' } })
+      gsap.from('.cl-text > :not(.hd):not(.stages)', { y: 30, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.cl', start: 'top 70%' } })
       gsap.from('.links li', { x: -40, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.links', start: 'top 88%' } })
 
       if (matchMedia('(pointer: fine)').matches) { // pointer-reactive depth
@@ -118,6 +143,15 @@ export default function App() {
       gsap.from('.index li', { x: -30, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.index', start: 'top 85%' } })
       gsap.from('.runner', { opacity: 0, y: 30, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 95%' } })
       mm = gsap.matchMedia()
+      mm.add('(min-width: 900px)', () => { // the versatility section: pinned, scrolls sideways while the boy runs along the bottom
+        const sec = document.querySelector('.hats'), track = document.querySelector('.hats-track')
+        sec.classList.add('h')
+        const dist = () => track.scrollWidth - innerWidth + innerWidth * 0.08
+        gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: sec, pin: '.hats-pin', scrub: 0.8, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true } })
+        const stop = startTrackRunner(document.querySelector('.hats-run canvas'), { getOffset: () => -gsap.getProperty(track, 'x'), getGates: () => [...track.children].slice(1).map(el => el.offsetLeft - 40), scale: innerHeight > 820 ? 2 : 1.5 })
+        return () => { stop(); sec.classList.remove('h') }
+      })
+      mm.add('(max-width: 899px)', () => { gsap.utils.toArray('.hat').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })) })
       mm.add('(min-width: 900px)', () => { // each project pins, then the next slides over it as it recedes
         const chs = gsap.utils.toArray('.chapter')
         chs.forEach((el, i) => {
@@ -192,6 +226,39 @@ export default function App() {
           </ol>
         </section>
 
+        <section id="hats" data-theme="night" className="hats">
+          <div className="hats-pin">
+            <div className="hats-head">
+              <p className="kicker">{hatsIntro.kicker}</p>
+              <h2 className="hd"><Words text={hatsIntro.title} /></h2>
+              <p className="big">{hatsIntro.sub}</p>
+            </div>
+            <div className="hats-track">
+              {hats.map((h, i) => (
+                <article className="hat" key={h.id}>
+                  <PixelProp kind={h.prop} />
+                  <div className="hat-text">
+                    <p className="kicker">Hat {'0' + (i + 1)} / 03</p>
+                    <h3>{h.label}</h3><p className="hat-role">{h.role}</p>
+                    <p>{h.blurb}</p>
+                    <p className="hat-note"><b>In my work</b>{h.evidence}</p>
+                    <p className="hat-note"><b>For an organisation</b>{h.value}</p>
+                    <ul className="chips">{h.tags.map(t => <li key={t}>{t}</li>)}</ul>
+                  </div>
+                </article>))}
+              <article className="hat hat-final">
+                <div className="hat-text">
+                  <p className="kicker">The finish line</p>
+                  <h3>{hatsFinale.title}</h3>
+                  <ul className="vals">{hatsFinale.points.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
+                  <p className="hat-role">{hatsFinale.note}</p>
+                </div>
+              </article>
+            </div>
+            <div className="hats-run" aria-hidden="true"><canvas /></div>
+          </div>
+        </section>
+
         <section className="pad work-intro">
           <span className="rule" aria-hidden="true" />
           <h2 className="hd"><Words text="Selected work" /></h2>
@@ -234,12 +301,18 @@ export default function App() {
         <section id="curiosity" data-theme="butter" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">07</span>
           <div className="cl">
-            <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-labs.webp" width="640" height="640" alt="Curiosity Labs logo" loading="lazy" /></a>
+            <div className="cl-art">
+              <div className="cl-orbit" aria-hidden="true"><i /><i /></div>
+              <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-labs.webp" width="640" height="640" alt="Curiosity Labs logo" loading="lazy" /></a>
+            </div>
             <div className="cl-text">
               <p className="kicker">Co-founder</p>
               <h2 className="hd"><Words text="Curiosity Labs" /></h2>
               <p className="big">I am a co-founder of Curiosity Labs.</p>
               <p>Curiosity Labs is a company we are building from the ground up. It is early-stage, with robotics as the direction we are heading towards, and it stands behind products like ClientFlow.</p>
+              <ol className="stages"><span className="stages-line" aria-hidden="true"><span className="stages-fill" /></span>
+                {labsStages.map(([t, d, st]) => <li className={'stage ' + st} key={t}><i aria-hidden="true" /><div><h4>{t}</h4><p>{d}</p></div></li>)}
+              </ol>
               <dl className="facts">{labsFacts.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}</dl>
               <a className="btn" href={profile.labs} target="_blank" rel="noopener noreferrer">Visit joincuriositylabs.vercel.app <Arrow /></a>
             </div>

@@ -18,6 +18,7 @@ export function target(state, phase, fast = 1) {
     case 'leap': return { lean: 8, l1: 62, l2: -55, u1: 2, u2: 2, drop: 0 }
     case 'vault': return { lean: 34, l1: -50, l2: -65, u1: 3, u2: 3, drop: 0 }
     case 'slide': return { lean: -75, l1: 80, l2: 85, u1: 0, u2: 0, drop: 7 }
+    case 'idle': return { lean: 0, l1: 0, l2: 0, u1: 0, u2: 0, drop: 0 }
     case 'roll': return { lean: 0, l1: 75, l2: 75, u1: 0, u2: 0, drop: 0 }
     default: return { lean: 4, l1: 38 * s, l2: -38 * s, u1: 3 * Math.max(0, c), u2: 3 * Math.max(0, -c), drop: 0 }
   }
@@ -154,5 +155,51 @@ export function startRunner(canvas, { reduce = false, night = false, scale = 1, 
   const ro = new ResizeObserver(() => { if (!once || !running) resize() })
   resize(); ro.observe(canvas.parentElement)
   loadSprites().then(i => { if (dead) return; imgs = i; if (!i) { onDone?.(); return } if (reduce) { draw(); return } if (auto) start(); else io.observe(canvas) })
+  return () => { dead = true; stop(); io.disconnect(); ro.disconnect() }
+}
+
+function paintParts(ctx, imgs, hx, hy, p) {
+  const leg = (img, rx, ox, ang, up) => { ctx.save(); ctx.translate(hx + rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, ox, -1); ctx.restore() }
+  leg(imgs.legR, 5, -5, p.l2, p.u2); leg(imgs.legL, -5, -6, p.l1, p.u1)
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.drawImage(imgs.body, -25, -53); ctx.restore()
+}
+
+// A scroll-driven runner: the boy runs in place while the world (street lamps, skyline, hurdles) scrolls with the page.
+// He runs when the page moves, stands still when it stops, and hops each hurdle (the gaps between panels).
+export function startTrackRunner(canvas, { getOffset, getGates, scale = 2, reduce = false } = {}) {
+  const ctx = canvas.getContext('2d'), root = document.documentElement, TH = 112, GY = 100
+  let W = 0, imgs = null, raf = 0, running = false, dead = false, lastOff = 0, lastT = 0, phase = 0, runAmt = 0, fg = '#fff', fr = 0
+  const pose = target('idle', 0), sky = []
+  { const r = rng(5); for (let i = 0, x = 0; i < 40; i++) { const w = 22 + Math.floor(r() * 30); sky.push({ x, w, h: 20 + Math.floor(r() * 46) }); x += w + Math.floor(r() * 10) } }
+  const skyW = sky[sky.length - 1].x + sky[sky.length - 1].w + 10
+  const R = (x, y, w, h, al = 1) => { ctx.globalAlpha = al; ctx.fillStyle = fg; ctx.fillRect(Math.round(x), Math.round(y), w, h) }
+  function draw(off, lift, bob) {
+    ctx.clearRect(0, 0, W, TH)
+    const so = off * 0.25; for (let rep = -1; rep < Math.ceil(W / skyW) + 1; rep++) for (const b of sky) R(rep * skyW + b.x - (so % skyW), GY - b.h, b.w, b.h, 0.09)
+    R(0, GY, W, 2); for (let x = -((off) % 24); x < W; x += 24) R(x, GY + 6, 8, 1, 0.3)
+    for (let x = -(off % 150) + 60; x < W; x += 150) { R(x, GY - 34, 2, 34); R(x - 3, GY - 38, 10, 4); R(x - 1, GY - 34, 6, 1, 0.5) } // street lamps
+    for (const g of getGates()) { const sx = g / scale - off; if (sx > -20 && sx < W + 20) { R(sx, GY - 16, 2, 16); R(sx + 12, GY - 16, 2, 16); R(sx, GY - 17, 14, 2) } }
+    ctx.globalAlpha = 1
+    if (imgs) { ctx.imageSmoothingEnabled = false; paintParts(ctx, imgs, Math.round(W * 0.16), Math.round(GY - LEG + pose.drop - lift + bob), pose) }
+  }
+  function frame(now) {
+    if (!running) return
+    const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; fr++
+    if (fr % 30 === 0) fg = getComputedStyle(root).getPropertyValue('--fg').trim() || '#fff'
+    const off = getOffset() / scale, d = off - lastOff; lastOff = off
+    runAmt += (Math.min(1, Math.abs(d) / dt / 45) - runAmt) * (1 - Math.exp(-dt * 9)); phase += Math.abs(d) * 0.13
+    const bx = Math.round(W * 0.16); let state = null, lift = 0
+    for (const g of getGates()) { const dd = g / scale - off - bx; if (dd >= -40 && dd <= 26) { const u = (26 - dd) / 66; state = 'jump'; lift = 24 * 4 * u * (1 - u) } }
+    if (state && runAmt < 0.25) { state = null; lift = 0 } else lift *= Math.min(1, runAmt * 2) // stopped scrolling: stand, don't hang mid-air
+    const run = target('run', phase), idle = target('idle', 0), tg = state ? target('jump', 0) : Object.fromEntries(KEYS.map(k => [k, idle[k] + (run[k] - idle[k]) * runAmt])), k = 1 - Math.exp(-dt * 14)
+    for (const key of KEYS) pose[key] += (tg[key] - pose[key]) * k
+    draw(off, lift, state ? 0 : -1.5 * Math.abs(Math.sin(phase)) * runAmt); raf = requestAnimationFrame(frame)
+  }
+  const start = () => { if (running || reduce || dead) return; running = true; lastT = performance.now(); lastOff = getOffset() / scale; raf = requestAnimationFrame(frame) }
+  const stop = () => { running = false; cancelAnimationFrame(raf) }
+  const resize = () => { const w = canvas.parentElement.clientWidth; W = Math.ceil(w / scale); canvas.width = W; canvas.height = TH; canvas.style.height = TH * scale + 'px'; fg = getComputedStyle(root).getPropertyValue('--fg').trim() || '#fff'; draw(getOffset() / scale, 0, 0) }
+  const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0 }), ro = new ResizeObserver(resize)
+  resize(); ro.observe(canvas.parentElement)
+  loadSprites().then(i => { if (dead) return; imgs = i; draw(getOffset() / scale, 0, 0); if (!reduce) io.observe(canvas) })
   return () => { dead = true; stop(); io.disconnect(); ro.disconnect() }
 }
