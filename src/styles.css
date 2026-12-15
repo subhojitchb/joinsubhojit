@@ -106,14 +106,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:900;op
 
 /* opening */
 .curtain{position:fixed;inset:0;z-index:600}
-.cp{position:absolute;left:0;right:0;height:50.3%;background:#07080c}.cp-top{top:0}.cp-bot{bottom:0}
-.cmark{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.4rem;color:#e9ebf2}
-.cstage{position:relative;width:clamp(11rem,26vw,17rem);aspect-ratio:1;display:grid;place-items:center}
-.cglow{position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,rgba(110,140,255,.28),transparent 62%)}
-.cring{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;overflow:visible}.cring circle{fill:none;stroke:rgba(255,255,255,.4);stroke-width:.8;stroke-dasharray:1;stroke-dashoffset:1}
-.cmark-img{--m:-20%;position:relative;width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(255,255,255,.25));-webkit-mask-image:linear-gradient(45deg,#000 var(--m),transparent calc(var(--m) + 18%));mask-image:linear-gradient(45deg,#000 var(--m),transparent calc(var(--m) + 18%))}
-.cname{font:500 .78rem var(--b);letter-spacing:.5em;text-transform:uppercase;margin-right:-.5em;color:#cfd3dc}
-.cline{display:block;width:clamp(7rem,16vw,11rem);height:1px;background:rgba(255,255,255,.16)}.cline i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.cp{position:absolute;left:0;right:0;height:50.3%;background:#0f1430}.cp-top{top:0}.cp-bot{bottom:0}
+.cmark{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:.4rem;color:#e9ebf2}
+.cword{font:500 .78rem var(--b);letter-spacing:.5em;text-transform:uppercase;margin-right:-.5em;color:#9aa3c7}
+.ccount{font:400 clamp(3.5rem,11vw,8rem)/1 var(--d);letter-spacing:-.03em;display:flex;align-items:baseline;gap:.2rem;margin-bottom:1.5rem}.ccount small{font-size:.35em;color:#9aa3c7}
+.cscene{width:100%}.cscene canvas{display:block;width:100%;image-rendering:pixelated}
 
 .foot{padding:0;display:block;position:relative;overflow:hidden}
 .foot-in{padding:1.5rem clamp(1rem,6vw,6rem) 3rem;display:grid;gap:.5rem}.foot-in button{justify-self:start}

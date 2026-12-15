@@ -23,7 +23,7 @@ export default function App() {
   useLayoutEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const ac = new AbortController()
-    let tick, mm
+    let tick, mm, stopIntro, introTimer
     if (reduce) document.querySelector('.curtain').style.display = 'none'
     else {
       lenis.current = new Lenis(); lenis.current.on('scroll', ScrollTrigger.update)
@@ -44,22 +44,23 @@ export default function App() {
         onLeaveBack: () => gsap.to('.brand-pfp', { autoAlpha: 0, scale: 0.5, duration: reduce ? 0 : 0.3 }) })
       if (reduce) return
 
-      // opening: the Curiosity Labs mark is drawn in along the rocket's path, then the curtain splits open onto the hero
+      // opening: a pixel boy sprints across a night skyline (the loader), then the curtain splits onto the hero
       lenis.current?.stop()
-      gsap.timeline({ onComplete: () => lenis.current?.start() })
-        .fromTo('.cmark-img', { '--m': '-20%', scale: 1.08 }, { '--m': '100%', scale: 1, duration: 1.9, ease: 'power2.inOut' }, 0)
-        .fromTo('.cring circle', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.9, ease: 'power2.inOut' }, 0)
-        .fromTo('.cglow', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 0.1)
-        .fromTo('.cname', { opacity: 0, letterSpacing: '0.9em' }, { opacity: 1, letterSpacing: '0.5em', duration: 1.2, ease: 'power3.out' }, 0.8)
-        .fromTo('.cline i', { scaleX: 0 }, { scaleX: 1, duration: 1.9, ease: 'power1.inOut' }, 0)
-        .to('.cmark', { scale: 1.12, opacity: 0, duration: 0.6, ease: 'power2.in' }, '+=0.35')
-        .to('.cp-top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '>-0.05')
-        .to('.cp-bot', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, '<')
-        .set('.curtain', { display: 'none' })
-      gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 2.9 })
+      const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
         .from('.hero .ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
         .from('.orbit img', { scale: 1.25, opacity: 0, duration: 1.8 }, 0)
         .from('.hero-sub, .hero-meta li', { opacity: 0, y: 16, duration: 1, stagger: 0.1 }, '-=0.9')
+      const exit = gsap.timeline({ paused: true, onComplete: () => lenis.current?.start() })
+        .to('.cmark', { opacity: 0, y: -14, duration: 0.5, ease: 'power2.in' })
+        .to('.cp-top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '>-0.1')
+        .to('.cp-bot', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, '<')
+        .add(() => heroTl.play(), '<0.25').set('.curtain', { display: 'none' })
+      let finished = false
+      const finish = () => { if (finished) return; finished = true; exit.play() }
+      const cnt = document.querySelector('.ccount span'), word = document.querySelector('.cword')
+      stopIntro = startRunner(document.querySelector('.cscene canvas'), { night: true, once: true, auto: true, scale: innerWidth > 700 ? 2 : 1, seconds: 4,
+        onProgress: p => { cnt.textContent = String(Math.round(p * 100)).padStart(2, '0'); word.textContent = p < 0.34 ? 'Curious' : p < 0.67 ? 'Building' : 'Shipping' }, onDone: finish })
+      introTimer = setTimeout(finish, 9000)
       gsap.to('.bar', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: 0.2, start: 0, end: 'max' } })
       const hero = { trigger: '#top', scrub: true, start: 'top top', end: 'bottom top' }
       gsap.to('.line-mask:nth-child(1)', { xPercent: -7, ease: 'none', scrollTrigger: hero })
@@ -126,7 +127,7 @@ export default function App() {
         })
       })
     }, root)
-    return () => { stopRunner(); ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
+    return () => { clearTimeout(introTimer); stopIntro?.(); stopRunner(); ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
   }, [])
 
   const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el) : el.scrollIntoView() }
@@ -136,13 +137,9 @@ export default function App() {
       <div className="curtain" aria-hidden="true">
         <div className="cp cp-top" /><div className="cp cp-bot" />
         <div className="cmark">
-          <div className="cstage">
-            <div className="cglow" />
-            <svg className="cring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" pathLength="1" /></svg>
-            <img className="cmark-img" src="/curiosity-mark.webp" width="700" height="700" alt="" />
-          </div>
-          <p className="cname">Curiosity Labs</p>
-          <span className="cline"><i /></span>
+          <p className="cword">Curious</p>
+          <p className="ccount"><span>00</span><small>%</small></p>
+          <div className="cscene"><canvas /></div>
         </div>
       </div>
       <a className="skip" href="#about">Skip to content</a>
