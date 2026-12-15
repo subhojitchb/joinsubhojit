@@ -119,7 +119,7 @@ export default function App() {
       ScrollTrigger.create({ onUpdate: self => { const v = clampSk(self.getVelocity() / -300); if (Math.abs(v) > Math.abs(sk.v)) { sk.v = v; gsap.to(sk, { v: 0, duration: 0.8, ease: 'power3', overwrite: true, onUpdate: () => setSkew(sk.v) }) } } })
 
       gsap.from('.up li', { y: 60, opacity: 0, duration: 1.1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.up', start: 'top 85%' } })
-      gsap.fromTo('.cl-logo', { rotate: -10, scale: 0.88 }, { rotate: 10, scale: 1, ease: 'none', scrollTrigger: { trigger: '.cl', scrub: true, start: 'top 90%', end: 'bottom 10%' } })
+      gsap.fromTo('.cl-logo', { rotate: -4, y: 24 }, { rotate: 4, y: -24, ease: 'none', scrollTrigger: { trigger: '.cl', scrub: true, start: 'top 90%', end: 'bottom 10%' } })
       gsap.fromTo('.stages-fill', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.stages', scrub: true, start: 'top 75%', end: 'bottom 55%' } })
       gsap.from('.stage', { x: 30, opacity: 0, duration: 0.9, stagger: 0.18, ease: 'power3.out', scrollTrigger: { trigger: '.stages', start: 'top 80%' } })
       gsap.from('.cl-text > :not(.hd):not(.stages)', { y: 30, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.cl', start: 'top 70%' } })
@@ -147,8 +147,8 @@ export default function App() {
         const sec = document.querySelector('.hats'), track = document.querySelector('.hats-track')
         sec.classList.add('h')
         const dist = () => track.scrollWidth - innerWidth + innerWidth * 0.08
-        gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: sec, pin: '.hats-pin', scrub: 0.8, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true } })
-        const stop = startTrackRunner(document.querySelector('.hats-run canvas'), { getOffset: () => -gsap.getProperty(track, 'x'), getGates: () => [...track.children].slice(1).map(el => el.offsetLeft - 40), scale: innerHeight > 820 ? 2 : 1.5 })
+        gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: sec, pin: '.hats-pin', scrub: 0.8, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true, refreshPriority: 1 } })
+        const stop = startTrackRunner(document.querySelector('.hats-run canvas'), { getOffset: () => -gsap.getProperty(track, 'x'), getGates: () => [...track.children].slice(1).map(el => el.offsetLeft - 40), scale: innerHeight > 900 ? 2 : innerHeight > 740 ? 1.5 : 1 })
         return () => { stop(); sec.classList.remove('h') }
       })
       mm.add('(max-width: 899px)', () => { gsap.utils.toArray('.hat').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })) })
@@ -160,6 +160,7 @@ export default function App() {
           gsap.to(el.querySelector('.chapter-in'), { scale: 0.92, opacity: 0.25, transformOrigin: '50% 0%', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
         })
       })
+      requestAnimationFrame(() => ScrollTrigger.refresh()); document.fonts?.ready.then(() => ScrollTrigger.refresh())
     }, root)
     return () => { clearTimeout(introTimer); stopIntro?.(); stopRunner(); ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
   }, [])
@@ -241,8 +242,10 @@ export default function App() {
                     <p className="kicker">Hat {'0' + (i + 1)} / 03</p>
                     <h3>{h.label}</h3><p className="hat-role">{h.role}</p>
                     <p>{h.blurb}</p>
-                    <p className="hat-note"><b>In my work</b>{h.evidence}</p>
-                    <p className="hat-note"><b>For an organisation</b>{h.value}</p>
+                    <div className="hat-notes">
+                      <p className="hat-note"><b>In my work</b>{h.evidence}</p>
+                      <p className="hat-note"><b>For an organisation</b>{h.value}</p>
+                    </div>
                     <ul className="chips">{h.tags.map(t => <li key={t}>{t}</li>)}</ul>
                   </div>
                 </article>))}

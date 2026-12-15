@@ -145,3 +145,20 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:900;op
 @media(prefers-reduced-motion:reduce){.stage.next i,.cl-orbit i{animation:none}}
 @media(max-width:899px){.cl{grid-template-columns:1fr}.cl-art{position:static;max-width:15rem}}
 @media(max-width:1150px){.nav nav{gap:.85rem;font-size:.82rem}}
+
+/* fixes: versatility fits the viewport; Curiosity Labs art stays centred and inside the page */
+.hat-notes{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:899px){.hat-notes{grid-template-columns:1fr}}
+.hats.h .hats-pin{padding-top:4.5rem;padding-bottom:0}
+.hats.h .hats-head{gap:0 2.5rem}.hats.h .hats-head .hd{font-size:clamp(1.5rem,3.2vw,2.6rem)}
+.hats.h .hats-head .big{font-size:clamp(.95rem,1.2vw,1.15rem);max-width:40ch}
+@media(max-height:760px){.hats.h .hats-head .big{display:none}}
+.hats.h .hats-track{min-height:0}
+.hats.h .hat{grid-template-columns:clamp(8rem,24vh,14rem) 1fr;gap:2.4rem}
+.hats.h .hat-text{gap:.5rem;font-size:clamp(.8rem,1.7vh,.95rem);line-height:1.45}
+.hats.h .hat-text h3{font-size:clamp(1.7rem,4.2vh,2.6rem)}
+.hats.h .hat-note{font-size:inherit}.hats.h .chips li{font-size:.78rem;padding:.2rem .65rem}
+.hats.h .vals{gap:.6rem 1.4rem}.hats.h .vals b{font-size:1.05rem}.hats.h .vals span{font-size:.82rem}
+.cl-art{width:100%;max-width:20rem;aspect-ratio:1;display:grid;place-items:center;position:sticky;top:7rem}
+.cl-orbit i:nth-child(1){inset:3%}.cl-orbit i:nth-child(2){inset:-6%}
+.cl-logo-link{width:60%;display:block;border-radius:22%}.cl-art .cl-logo{width:100%;height:auto;display:block}
