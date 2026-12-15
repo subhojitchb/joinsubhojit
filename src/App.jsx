@@ -46,10 +46,10 @@ export default function App() {
   useLayoutEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const ac = new AbortController()
-    let tick, mm, stopIntro, introTimer
+    let tick, mm, stopIntro, introTimer, heroReady = false, navHidden = false
     if (reduce) document.querySelector('.curtain').style.display = 'none'
     else {
-      lenis.current = new Lenis(); lenis.current.on('scroll', ScrollTrigger.update)
+      lenis.current = new Lenis({ lerp: 0.09 }); lenis.current.on('scroll', ScrollTrigger.update)
       tick = t => lenis.current.raf(t * 1000); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0)
     }
     const html = document.documentElement
@@ -69,10 +69,11 @@ export default function App() {
 
       // opening: a pixel boy sprints across a night skyline (the loader), then the curtain splits onto the hero
       lenis.current?.stop()
-      const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
+      const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: () => { heroReady = true } })
         .from('.hero .ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
         .from('.orbit img', { scale: 1.25, opacity: 0, duration: 1.8 }, 0)
         .from('.hero-sub, .hero-meta li', { opacity: 0, y: 16, duration: 1, stagger: 0.1 }, '-=0.9')
+        .from('.nav nav button', { y: -16, opacity: 0, duration: 0.8, stagger: 0.06 }, '-=1.2')
       const exit = gsap.timeline({ paused: true, onComplete: () => lenis.current?.start() })
         .to('.cmark', { opacity: 0, y: -14, duration: 0.5, ease: 'power2.in' })
         .to('.cp-top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '>-0.1')
@@ -85,14 +86,19 @@ export default function App() {
         onProgress: p => { cnt.textContent = String(Math.round(p * 100)).padStart(2, '0'); word.textContent = p < 0.34 ? 'Curious' : p < 0.67 ? 'Building' : 'Shipping' }, onDone: finish })
       introTimer = setTimeout(finish, 9000)
       gsap.to('.bar', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: 0.2, start: 0, end: 'max' } })
+      ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
+        const hide = self.direction === 1 && self.scroll() > 260 && !document.querySelector('.nav nav.open')
+        if (hide !== navHidden) { navHidden = hide; gsap.to('.nav', { yPercent: hide ? -110 : 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto' }) }
+      } })
       const hero = { trigger: '#top', scrub: true, start: 'top top', end: 'bottom top' }
       gsap.to('.line-mask:nth-child(1)', { xPercent: -7, ease: 'none', scrollTrigger: hero })
       gsap.to('.line-mask:nth-child(2)', { xPercent: 7, ease: 'none', scrollTrigger: hero })
       gsap.to('.hero-fade', { opacity: 0.1, y: -60, ease: 'none', scrollTrigger: hero })
       gsap.to('.orbit', { scale: 1.35, opacity: 0, ease: 'none', scrollTrigger: hero })
 
-      gsap.utils.toArray('.hd').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 130, duration: 1.1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
+      gsap.utils.toArray('.hd, .big').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 130, duration: 1.1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
       gsap.utils.toArray('.rule').forEach(r => gsap.from(r, { scaleX: 0, transformOrigin: 'left', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: r, start: 'top 92%' } }))
+      gsap.utils.toArray('.deco').forEach((d, i) => gsap.fromTo(d, i % 2 ? { y: -60, rotate: 0 } : { y: 120, rotate: -20 }, { y: i % 2 ? 110 : -120, rotate: i % 2 ? 40 : 60, ease: 'none', scrollTrigger: { trigger: d.parentElement, scrub: true, start: 'top bottom', end: 'bottom top' } }))
       gsap.utils.toArray('.num').forEach(n => gsap.fromTo(n, { y: 90 }, { y: -90, ease: 'none', scrollTrigger: { trigger: n.parentElement, scrub: true, start: 'top bottom', end: 'bottom top' } }))
       gsap.fromTo('.sw', { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.about-text', start: 'top 75%', end: 'bottom 55%', scrub: true } })
       gsap.from('.about-facts > div', { y: 24, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.about-facts', start: 'top 88%' } })
@@ -119,7 +125,7 @@ export default function App() {
       ScrollTrigger.create({ onUpdate: self => { const v = clampSk(self.getVelocity() / -300); if (Math.abs(v) > Math.abs(sk.v)) { sk.v = v; gsap.to(sk, { v: 0, duration: 0.8, ease: 'power3', overwrite: true, onUpdate: () => setSkew(sk.v) }) } } })
 
       gsap.from('.up li', { y: 60, opacity: 0, duration: 1.1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.up', start: 'top 85%' } })
-      gsap.fromTo('.cl-logo', { rotate: -4, y: 24 }, { rotate: 4, y: -24, ease: 'none', scrollTrigger: { trigger: '.cl', scrub: true, start: 'top 90%', end: 'bottom 10%' } })
+      gsap.fromTo('.cl-logo', { y: 24 }, { y: -24, ease: 'none', scrollTrigger: { trigger: '.cl', scrub: true, start: 'top 90%', end: 'bottom 10%' } })
       gsap.fromTo('.stages-fill', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.stages', scrub: true, start: 'top 75%', end: 'bottom 55%' } })
       gsap.from('.stage', { x: 30, opacity: 0, duration: 0.9, stagger: 0.18, ease: 'power3.out', scrollTrigger: { trigger: '.stages', start: 'top 80%' } })
       gsap.from('.cl-text > :not(.hd):not(.stages)', { y: 30, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.cl', start: 'top 70%' } })
@@ -128,6 +134,13 @@ export default function App() {
       if (matchMedia('(pointer: fine)').matches) { // pointer-reactive depth
         const px = gsap.quickTo('.orbit img', 'x', { duration: 0.8, ease: 'power3' }), py = gsap.quickTo('.orbit img', 'y', { duration: 0.8, ease: 'power3' })
         addEventListener('mousemove', e => { px((e.clientX / innerWidth - 0.5) * 24); py((e.clientY / innerHeight - 0.5) * 24) }, { signal: ac.signal })
+        const letters = gsap.utils.toArray('.hero .ch'), qy = letters.map(l => gsap.quickTo(l, 'y', { duration: 0.5, ease: 'power3' })), qr = letters.map(l => gsap.quickTo(l, 'rotation', { duration: 0.5, ease: 'power3' }))
+        let pend = false, mx = 0, my = 0
+        addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (!heroReady || scrollY > innerHeight * 0.8) return; letters.forEach((l, i) => { const r = l.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), f = Math.max(0, 1 - Math.hypot(dx, my - (r.top + r.height / 2)) / 220); qy[i](-f * 16); qr[i](dx / 220 * f * 8) }) }) }, { signal: ac.signal })
+        const lk = document.querySelector('.cl-logo-link'); gsap.set(lk, { transformPerspective: 800 })
+        const lx = gsap.quickTo(lk, 'rotationX', { duration: 0.6, ease: 'power3' }), ly = gsap.quickTo(lk, 'rotationY', { duration: 0.6, ease: 'power3' })
+        lk.addEventListener('mousemove', e => { const r = lk.getBoundingClientRect(); ly(((e.clientX - r.left) / r.width - 0.5) * 22); lx(-((e.clientY - r.top) / r.height - 0.5) * 22) }, { signal: ac.signal })
+        lk.addEventListener('mouseleave', () => { lx(0); ly(0) }, { signal: ac.signal })
         gsap.utils.toArray('.shot').forEach(el => {
           const img = el.querySelector('.browser'); gsap.set(img, { transformPerspective: 900 })
           const rx = gsap.quickTo(img, 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo(img, 'rotationY', { duration: 0.6, ease: 'power3' })
@@ -147,7 +160,12 @@ export default function App() {
         const sec = document.querySelector('.hats'), track = document.querySelector('.hats-track')
         sec.classList.add('h')
         const dist = () => track.scrollWidth - innerWidth + innerWidth * 0.08
-        gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: sec, pin: '.hats-pin', scrub: 0.8, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true, refreshPriority: 1 } })
+        const tween = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: sec, pin: '.hats-pin', scrub: 0.8, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true, refreshPriority: 1 } })
+        gsap.utils.toArray('.hat').forEach(h => {
+          const pr = h.querySelector('.prop'), tx = h.querySelector('.hat-text')
+          if (pr) gsap.fromTo(pr, { x: 80 }, { x: -50, ease: 'none', scrollTrigger: { trigger: h, containerAnimation: tween, start: 'left 95%', end: 'right 5%', scrub: true } })
+          gsap.fromTo(tx, { opacity: 0.2 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: h, containerAnimation: tween, start: 'left 92%', end: 'left 45%', scrub: true } })
+        })
         const stop = startTrackRunner(document.querySelector('.hats-run canvas'), { getOffset: () => -gsap.getProperty(track, 'x'), getGates: () => [...track.children].slice(1).map(el => el.offsetLeft - 40), scale: innerHeight > 900 ? 2 : innerHeight > 740 ? 1.5 : 1 })
         return () => { stop(); sec.classList.remove('h') }
       })
@@ -165,7 +183,7 @@ export default function App() {
     return () => { clearTimeout(introTimer); stopIntro?.(); stopRunner(); ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
   }, [])
 
-  const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el) : el.scrollIntoView() }
+  const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el, { duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) }) : el.scrollIntoView() }
 
   return (
     <div ref={root}>
@@ -204,6 +222,7 @@ export default function App() {
 
         <section id="about" data-theme="cream" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">01</span>
+          <span className="deco d1" aria-hidden="true" /><span className="deco d2" aria-hidden="true" />
           <div className="about-grid">
             <div className="about-side"><h2 className="hd"><Words text="Learning by building." /></h2></div>
             <div className="about-text">
@@ -232,7 +251,7 @@ export default function App() {
             <div className="hats-head">
               <p className="kicker">{hatsIntro.kicker}</p>
               <h2 className="hd"><Words text={hatsIntro.title} /></h2>
-              <p className="big">{hatsIntro.sub}</p>
+              <p className="big"><Words text={hatsIntro.sub} /></p>
             </div>
             <div className="hats-track">
               {hats.map((h, i) => (
@@ -265,7 +284,7 @@ export default function App() {
         <section className="pad work-intro">
           <span className="rule" aria-hidden="true" />
           <h2 className="hd"><Words text="Selected work" /></h2>
-          <p className="big">Three projects, each at a different stage. Open any one to jump straight to it.</p>
+          <p className="big"><Words text="Three projects, each at a different stage. Open any one to jump straight to it." /></p>
           <ol className="index">{projects.map((p, i) => <li key={p.id}><button onClick={() => go(p.id)}><b>0{i + 1}</b><span className="ix-name">{p.name}</span><span className="ix-cat">{p.category}</span><span className="ix-status">{p.status}</span><Arrow /></button></li>)}</ol>
         </section>
 
@@ -295,9 +314,10 @@ export default function App() {
 
         <section id="upcoming" data-theme="sky" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">06</span>
+          <span className="deco d1" aria-hidden="true" /><span className="deco d2" aria-hidden="true" />
           <h2 className="hd"><Words text="Upcoming capabilities" /></h2>
           <p className="soon"><span className="dot" aria-hidden="true" /> Coming soon</p>
-          <p className="big">Areas I intend to learn. None of these is an existing strength.</p>
+          <p className="big"><Words text="Areas I intend to learn. None of these is an existing strength." /></p>
           <ul className="up">{upcoming.map(([t, n, d]) => <li key={t}><span className="tag">Focus area</span><h3>{t}</h3><p>{n}</p><p className="why">{d}</p><span className="soon sm"><span className="dot" aria-hidden="true" /> Coming soon</span></li>)}</ul>
         </section>
 
@@ -306,12 +326,12 @@ export default function App() {
           <div className="cl">
             <div className="cl-art">
               <div className="cl-orbit" aria-hidden="true"><i /><i /></div>
-              <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-labs.webp" width="640" height="640" alt="Curiosity Labs logo" loading="lazy" /></a>
+              <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-circle.webp" width="800" height="800" alt="Curiosity Labs logo" loading="lazy" /></a>
             </div>
             <div className="cl-text">
               <p className="kicker">Co-founder</p>
               <h2 className="hd"><Words text="Curiosity Labs" /></h2>
-              <p className="big">I am a co-founder of Curiosity Labs.</p>
+              <p className="big"><Words text="I am a co-founder of Curiosity Labs." /></p>
               <p>Curiosity Labs is a company we are building from the ground up. It is early-stage, with robotics as the direction we are heading towards, and it stands behind products like ClientFlow.</p>
               <ol className="stages"><span className="stages-line" aria-hidden="true"><span className="stages-fill" /></span>
                 {labsStages.map(([t, d, st]) => <li className={'stage ' + st} key={t}><i aria-hidden="true" /><div><h4>{t}</h4><p>{d}</p></div></li>)}
@@ -324,8 +344,9 @@ export default function App() {
 
         <section id="contact" data-theme="peach" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">08</span>
+          <span className="deco d1" aria-hidden="true" /><span className="deco d2" aria-hidden="true" />
           <h2 className="hd"><Words text="Contact" /></h2>
-          <p className="big">Interested in what I'm building? Explore my work, follow my experiments and connect with me.</p>
+          <p className="big"><Words text="Interested in what I'm building? Explore my work, follow my experiments and connect with me." /></p>
           <p className="open">Happy to talk about projects, ideas, collaborations, or feedback on anything above.</p>
           <ul className="links">
             <li><a href={'mailto:' + profile.email}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" /></svg>{profile.email}</a></li>

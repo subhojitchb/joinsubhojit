@@ -162,3 +162,23 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:900;op
 .cl-art{width:100%;max-width:20rem;aspect-ratio:1;display:grid;place-items:center;position:sticky;top:7rem}
 .cl-orbit i:nth-child(1){inset:3%}.cl-orbit i:nth-child(2){inset:-6%}
 .cl-logo-link{width:60%;display:block;border-radius:22%}.cl-art .cl-logo{width:100%;height:auto;display:block}
+
+/* final polish */
+.deco{position:absolute;border:1px solid color-mix(in srgb,var(--ac) 38%,transparent);border-radius:50%;pointer-events:none}
+.deco.d1{width:24rem;aspect-ratio:1;left:-9rem;top:30%}.deco.d2{width:11rem;aspect-ratio:1;right:12%;bottom:8%;border-style:dashed}
+.orbit::before{animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{scale:1.035;opacity:.55}}
+.btn{position:relative;overflow:hidden}.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);translate:-120% 0;transition:translate .7s}.btn:hover::before{translate:120% 0}
+.chips li{transition:translate .3s,border-color .3s,color .3s}.chips li:hover{translate:0 -3px;border-color:var(--ac);color:var(--ac)}
+.up li{transition:translate .4s,border-color .3s}.up li:hover{translate:0 -6px;border-color:var(--ac)}
+.prop{animation:floaty 4s ease-in-out infinite}@keyframes floaty{50%{translate:0 -7px}}
+.nav{will-change:transform}
+/* curiosity labs: a circular emblem, every ring concentric with it */
+.cl-art{position:sticky;top:7rem;width:100%;max-width:20rem;aspect-ratio:1;display:block}
+.cl-orbit i{position:absolute;border-radius:50%}
+.cl-orbit i:nth-child(1){inset:5%;border:1px solid color-mix(in srgb,var(--ac) 75%,transparent);animation:spin 26s linear infinite}
+.cl-orbit i:nth-child(1)::after{content:'';position:absolute;top:-4px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.cl-orbit i:nth-child(2){inset:-4%;border:1px dashed color-mix(in srgb,var(--fg) 28%,transparent);animation:spin 90s linear infinite reverse}
+.cl-logo-link{position:absolute;inset:14%;width:auto;display:block;border-radius:50%;box-shadow:0 30px 60px -28px rgba(0,0,0,.55)}
+.cl-art .cl-logo{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+@media(prefers-reduced-motion:reduce){.orbit::before,.prop,.cl-orbit i{animation:none}}
+@media(max-width:899px){.cl-art{position:relative;top:0;max-width:15rem}}
