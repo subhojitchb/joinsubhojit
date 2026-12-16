@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -37,6 +37,34 @@ function PixelProp({ kind }) {
   useLayoutEffect(() => { const c = ref.current.getContext('2d'); c.clearRect(0, 0, 48, 36); PROPS[kind](c) }, [kind])
   return <canvas ref={ref} className="prop" width="48" height="36" aria-hidden="true" />
 }
+
+// a circle outline made of square pixels (midpoint algorithm); colour comes from CSS `color`
+function ringPts(r) {
+  const set = new Set(); let x = r, y = 0, err = 1 - r
+  while (x >= y) { for (const [a, b] of [[x, y], [y, x], [-y, x], [-x, y], [-x, -y], [-y, -x], [y, -x], [x, -y]]) set.add((r + a) + ',' + (r + b)); y++; if (err < 0) err += 2 * y + 1; else { x--; err += 2 * (y - x) + 1 } }
+  return [...set].map(k => k.split(',').map(Number))
+}
+function PixelRing({ r = 24, dashed = false, className = '' }) {
+  const pts = useMemo(() => ringPts(r).filter(([x, y]) => !dashed || Math.floor((Math.atan2(y - r, x - r) + Math.PI) / (Math.PI / 18)) % 2 === 0), [r, dashed])
+  return <svg className={'pring ' + className} viewBox={`0 0 ${2 * r + 1} ${2 * r + 1}`} shapeRendering="crispEdges" aria-hidden="true">{pts.map(([x, y]) => <rect key={x + ',' + y} x={x} y={y} width="1" height="1" />)}</svg>
+}
+// an image drawn at adjustable resolution: it can resolve from big chunky pixels into the full picture
+function PixelImage({ src, alt, size }) {
+  const ref = useRef()
+  useLayoutEffect(() => {
+    const cv = ref.current, ctx = cv.getContext('2d'), img = new Image(), small = document.createElement('canvas'), sctx = small.getContext('2d')
+    let cur = 1, ready = false
+    const render = r => {
+      cur = r; if (!ready) return
+      const sw = Math.max(2, Math.round(cv.width * r)), sh = Math.max(2, Math.round(cv.height * r))
+      small.width = sw; small.height = sh; sctx.drawImage(img, 0, 0, sw, sh)
+      ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(small, 0, 0, cv.width, cv.height)
+    }
+    cv.__px = { set: render }
+    img.onload = () => { ready = true; render(cur) }; img.src = src
+  }, [src])
+  return <canvas ref={ref} className="pxi" width={size[0]} height={size[1]} role="img" aria-label={alt} />
+}
 const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
 
 export default function App() {
@@ -46,7 +74,7 @@ export default function App() {
   useLayoutEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const ac = new AbortController()
-    let tick, mm, stopIntro, introTimer, heroReady = false, navHidden = false
+    let tick, mm, stopIntro, introTimer, heroReady = false, navHidden = false, cleanups = []
     if (reduce) document.querySelector('.curtain').style.display = 'none'
     else {
       lenis.current = new Lenis({ lerp: 0.09 }); lenis.current.on('scroll', ScrollTrigger.update)
@@ -71,7 +99,7 @@ export default function App() {
       lenis.current?.stop()
       const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: () => { heroReady = true } })
         .from('.hero .ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
-        .from('.orbit img', { scale: 1.25, opacity: 0, duration: 1.8 }, 0)
+        .from('.orbit-face', { scale: 1.3, opacity: 0, duration: 1.4, ease: 'steps(8)' }, 0)
         .from('.hero-sub, .hero-meta li', { opacity: 0, y: 16, duration: 1, stagger: 0.1 }, '-=0.9')
         .from('.nav nav button', { y: -16, opacity: 0, duration: 0.8, stagger: 0.06 }, '-=1.2')
       const exit = gsap.timeline({ paused: true, onComplete: () => lenis.current?.start() })
@@ -87,7 +115,7 @@ export default function App() {
       introTimer = setTimeout(finish, 9000)
       gsap.to('.bar', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: 0.2, start: 0, end: 'max' } })
       ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
-        const hide = self.direction === 1 && self.scroll() > 260 && !document.querySelector('.nav nav.open')
+        const hide = self.direction === 1 && self.scroll() > 260 && innerWidth > 899 && !document.querySelector('.nav nav.open')
         if (hide !== navHidden) { navHidden = hide; gsap.to('.nav', { yPercent: hide ? -110 : 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto' }) }
       } })
       const hero = { trigger: '#top', scrub: true, start: 'top top', end: 'bottom top' }
@@ -98,7 +126,7 @@ export default function App() {
 
       gsap.utils.toArray('.hd, .big').forEach(h => gsap.from(h.querySelectorAll('.w'), { yPercent: 130, duration: 1.1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: h, start: 'top 85%' } }))
       gsap.utils.toArray('.rule').forEach(r => gsap.from(r, { scaleX: 0, transformOrigin: 'left', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: r, start: 'top 92%' } }))
-      gsap.utils.toArray('.deco').forEach((d, i) => gsap.fromTo(d, i % 2 ? { y: -60, rotate: 0 } : { y: 120, rotate: -20 }, { y: i % 2 ? 110 : -120, rotate: i % 2 ? 40 : 60, ease: 'none', scrollTrigger: { trigger: d.parentElement, scrub: true, start: 'top bottom', end: 'bottom top' } }))
+      gsap.utils.toArray('.deco').forEach((d, i) => gsap.fromTo(d, { y: i % 2 ? -60 : 120 }, { y: i % 2 ? 110 : -120, ease: 'none', scrollTrigger: { trigger: d.parentElement, scrub: true, start: 'top bottom', end: 'bottom top' } }))
       gsap.utils.toArray('.num').forEach(n => gsap.fromTo(n, { y: 90 }, { y: -90, ease: 'none', scrollTrigger: { trigger: n.parentElement, scrub: true, start: 'top bottom', end: 'bottom top' } }))
       gsap.fromTo('.sw', { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.about-text', start: 'top 75%', end: 'bottom 55%', scrub: true } })
       gsap.from('.about-facts > div', { y: 24, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.about-facts', start: 'top 88%' } })
@@ -111,7 +139,8 @@ export default function App() {
       gsap.utils.toArray('.shot').forEach(el => {
         gsap.fromTo(el.querySelector('.shot-in'), { y: -24 }, { y: 24, ease: 'none', scrollTrigger: { trigger: el, scrub: true } })
         gsap.fromTo(el, { scale: 0.92 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, scrub: true, start: 'top bottom', end: 'center 60%' } })
-        gsap.fromTo(el.querySelector('img'), { clipPath: 'inset(0% 0% 100% 0% round 0px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } })
+        const cv = el.querySelector('.pxi'), o = { t: 0 }; cv.__px.set(0.03) // resolves from chunky pixels to the full picture
+        gsap.to(o, { t: 1, duration: 1.6, ease: 'steps(8)', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => cv.__px.set(0.03 * Math.pow(1 / 0.03, o.t)) })
       })
       gsap.utils.toArray('.ch-text > :not(.chapter-name)').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' } }))
       gsap.utils.toArray('.chapter-name').forEach((el, i) => {
@@ -132,7 +161,7 @@ export default function App() {
       gsap.from('.links li', { x: -40, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.links', start: 'top 88%' } })
 
       if (matchMedia('(pointer: fine)').matches) { // pointer-reactive depth
-        const px = gsap.quickTo('.orbit img', 'x', { duration: 0.8, ease: 'power3' }), py = gsap.quickTo('.orbit img', 'y', { duration: 0.8, ease: 'power3' })
+        const px = gsap.quickTo('.orbit-face', 'x', { duration: 0.8, ease: 'power3' }), py = gsap.quickTo('.orbit-face', 'y', { duration: 0.8, ease: 'power3' })
         addEventListener('mousemove', e => { px((e.clientX / innerWidth - 0.5) * 24); py((e.clientY / innerHeight - 0.5) * 24) }, { signal: ac.signal })
         const letters = gsap.utils.toArray('.hero .ch'), qy = letters.map(l => gsap.quickTo(l, 'y', { duration: 0.5, ease: 'power3' })), qr = letters.map(l => gsap.quickTo(l, 'rotation', { duration: 0.5, ease: 'power3' }))
         let pend = false, mx = 0, my = 0
@@ -155,6 +184,18 @@ export default function App() {
       }
       gsap.from('.index li', { x: -30, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.index', start: 'top 85%' } })
       gsap.from('.runner', { opacity: 0, y: 30, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 95%' } })
+      const art = document.querySelector('.cl-art'), lens = document.querySelector('.cl-lens')
+      if (art && lens) { // liquid-glass lens that drifts over the emblem and follows the pointer
+        let hover = false, on = false, t = 0
+        const lqx = gsap.quickTo(lens, 'x', { duration: 1.1, ease: 'power2' }), lqy = gsap.quickTo(lens, 'y', { duration: 1.1, ease: 'power2' })
+        const tickLens = (_, dms) => { if (!on || hover) return; t += dms / 1000; const R = art.offsetWidth * 0.3; lqx(Math.cos(t * 0.6) * R); lqy(Math.sin(t * 0.9) * R * 0.7) }
+        gsap.ticker.add(tickLens); cleanups.push(() => gsap.ticker.remove(tickLens))
+        ScrollTrigger.create({ trigger: art, onToggle: s => { on = s.isActive } })
+        art.addEventListener('mouseenter', () => { hover = true }, { signal: ac.signal })
+        art.addEventListener('mousemove', e => { const r = art.getBoundingClientRect(); lqx(e.clientX - r.left - r.width / 2); lqy(e.clientY - r.top - r.height / 2) }, { signal: ac.signal })
+        art.addEventListener('mouseleave', () => { hover = false }, { signal: ac.signal })
+        const turb = document.querySelector('#liquid feTurbulence'); if (turb) gsap.to(turb, { attr: { baseFrequency: '0.02 0.012' }, duration: 5, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+      }
       mm = gsap.matchMedia()
       mm.add('(min-width: 900px)', () => { // the versatility section: pinned, scrolls sideways while the boy runs along the bottom
         const sec = document.querySelector('.hats'), track = document.querySelector('.hats-track')
@@ -187,6 +228,9 @@ export default function App() {
 
   return (
     <div ref={root}>
+      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+        <filter id="liquid" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G" /></filter>
+      </svg>
       <div className="curtain" aria-hidden="true">
         <div className="cp cp-top" /><div className="cp cp-bot" />
         <div className="cmark">
@@ -198,7 +242,7 @@ export default function App() {
       <a className="skip" href="#about">Skip to content</a>
       <div className="bar" aria-hidden="true" />
       <header className="nav">
-        <button className="brand" onClick={() => go('top')} aria-label="Back to top"><img className="brand-pfp" src="/hero.webp" width="64" height="64" alt="" /></button>
+        <button className="brand" onClick={() => go('top')} aria-label="Back to top"><img className="brand-pfp" src="/pfp-px.png" width="24" height="24" alt="" /></button>
         <button className="menu-btn" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
         <nav id="nav" className={open ? 'open' : ''} aria-label="Primary">
           {sections.slice(1).map(([id, l]) => <button key={id} onClick={() => go(id)} aria-current={active === id ? 'true' : undefined}>{l}</button>)}
@@ -210,7 +254,14 @@ export default function App() {
 
       <main>
         <section id="top" data-theme="cobalt" className="hero">
-          <div className="orbit"><img src="/hero.webp" width="800" height="800" alt="Portrait of Subhojit Chakraborty" /></div>
+          <div className="orbit">
+            <div className="o-spin"><PixelRing className="or1" r={30} /></div>
+            <div className="o-spin slow"><PixelRing className="or2" r={34} dashed /></div>
+            <div className="orbit-face">
+              <img className="orbit-px" src="/hero-px.png" width="64" height="64" alt="Portrait of Subhojit Chakraborty" />
+              <img className="orbit-real" src="/hero.webp" width="800" height="800" alt="" aria-hidden="true" />
+            </div>
+          </div>
           <div className="hero-fade">
             <h1 className="hero-name" aria-label={profile.name}>
               {['Subhojit', 'Chakraborty'].map(w => <span className="line-mask" aria-hidden="true" key={w}>{[...w].map((c, i) => <span className="ch" key={i}>{c}</span>)}</span>)}
@@ -292,7 +343,7 @@ export default function App() {
           <section id={p.id} key={p.id} data-theme={['lavender', 'lime', 'sage'][i]} className={'chapter c' + (i + 1)}>
             <div className="chapter-in">
               <div className="shot" role="img" aria-label={p.name + ' preview'}>
-                <div className="shot-in"><div className="browser"><div className="browser-bar" aria-hidden="true"><i /><i /><i /><span>{p.demo ? new URL(p.demo).host : p.name}</span></div><img src={p.shots[0]} alt={p.name + ' screenshot'} loading="lazy" /></div></div>
+                <div className="shot-in"><div className="browser"><div className="browser-bar" aria-hidden="true"><i /><i /><i /><span>{p.demo ? new URL(p.demo).host : p.name}</span></div><PixelImage src={p.shots[0]} alt={p.name + ' screenshot'} size={p.size} /></div></div>
               </div>
               <div className="ch-text">
                 <p className="kicker">Project {'0' + (i + 1)} / 03</p>
@@ -325,8 +376,12 @@ export default function App() {
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">07</span>
           <div className="cl">
             <div className="cl-art">
-              <div className="cl-orbit" aria-hidden="true"><i /><i /></div>
-              <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-circle.webp" width="800" height="800" alt="Curiosity Labs logo" loading="lazy" /></a>
+              <div className="cl-blobs" aria-hidden="true"><i /><i /><i /></div>
+              <div className="cl-spin" aria-hidden="true"><PixelRing className="cr1" r={30} /><b className="cl-dot" /></div>
+              <div className="cl-spin rev" aria-hidden="true"><PixelRing className="cr2" r={34} dashed /></div>
+              <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-px.png" width="56" height="56" alt="Curiosity Labs logo" /></a>
+              <div className="cl-bezel" aria-hidden="true" />
+              <div className="cl-lens" aria-hidden="true" />
             </div>
             <div className="cl-text">
               <p className="kicker">Co-founder</p>

@@ -5,7 +5,7 @@ React + Vite + GSAP/ScrollTrigger + Lenis. Static site, no backend, no auth. Dep
 npm install, then npm run dev / npm run build.
 
 ## Fonts
-Newsreader and Manrope via Google Fonts (SIL Open Font License, free for web use).
+Pixelify Sans and Silkscreen via Google Fonts (SIL Open Font License, free for web use).
 
 ## Content
 All content: src/data.js. Add real screenshots to public/shots/ and list them in a project's `shots`. Set `github`/`demo` links when real.

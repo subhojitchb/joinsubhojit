@@ -182,3 +182,53 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:900;op
 .cl-art .cl-logo{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
 @media(prefers-reduced-motion:reduce){.orbit::before,.prop,.cl-orbit i{animation:none}}
 @media(max-width:899px){.cl-art{position:relative;top:0;max-width:15rem}}
+
+/* ================= pixel mode ================= */
+:root{--d:'Pixelify Sans',ui-monospace,monospace;--b:'Pixelify Sans',ui-monospace,monospace;--p:'Silkscreen','Pixelify Sans',ui-monospace,monospace;--px:4px}
+body{-webkit-font-smoothing:none;font-smooth:never;text-rendering:optimizeSpeed;font-size:1.05rem;line-height:1.55}
+h1,h2,h3,h4{font-weight:600;letter-spacing:0}.hero-name{letter-spacing:-.02em;line-height:1.05}
+.kicker,.tag,.about-facts dt,.facts dt,.step b,.ix-status,.status,.hero-meta li,.rd span,.nav nav button,.cword,.stat span,.hat-note b,.soon{font-family:var(--p);text-transform:uppercase;letter-spacing:.06em}
+.nav nav button{font-size:.68rem}.kicker,.tag,.about-facts dt,.facts dt,.hat-note b{font-size:.66rem}.status,.ix-status,.hero-meta li{font-size:.64rem}
+@media(max-width:899px){.nav nav button{font-size:1.5rem}}
+body::after{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);opacity:.55}
+html{scrollbar-color:var(--ac) var(--bg)}::-webkit-scrollbar{width:14px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--ac);border:3px solid var(--bg)}
+/* stepped 4px borders: a box-shadow outline with missing corners, in any colour */
+.btn,.chips li,.status,.ix-status{border:0!important;border-radius:0!important;margin:var(--px);box-shadow:calc(var(--px)*-1) 0 0 0 var(--pb,currentColor),var(--px) 0 0 0 var(--pb,currentColor),0 calc(var(--px)*-1) 0 0 var(--pb,currentColor),0 var(--px) 0 0 var(--pb,currentColor)}
+.btn{--pb:var(--fg);transition:translate .15s steps(3),opacity .2s}.btn.ghost{--pb:var(--fg)}.btn:hover{scale:1}.btn:hover svg{translate:2px -2px}
+.chips li{--pb:color-mix(in srgb,var(--fg) 50%,transparent)}.chips li:hover{--pb:var(--ac)}.status{--pb:var(--ac)}.ix-status{--pb:currentColor}
+.rd,.dot,.stage i,.browser-bar i,.browser-bar span,.cstage{border-radius:0!important}
+.bar{height:8px;background:repeating-linear-gradient(90deg,var(--ac) 0 10px,transparent 10px 14px)}
+.rule{height:4px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--fg) 45%,transparent) 0 8px,transparent 8px 16px)}
+.num{-webkit-text-stroke:2px color-mix(in srgb,var(--fg) 20%,transparent)}
+.deco{border-radius:0;border-width:4px}.deco.d2{border-style:dashed}
+.up li{border-top-width:4px}.hat-note{border-left-width:4px}.steps-line,.stages-line{width:auto}.steps-line{height:4px}.stages-line{width:4px;left:4px}
+.browser{border:4px solid var(--fg);border-radius:0;box-shadow:8px 8px 0 color-mix(in srgb,var(--fg) 22%,transparent)}
+.pxi{display:block;image-rendering:pixelated;width:auto;height:auto;max-width:100%;max-height:62vh}
+.brand-pfp{width:2.2rem;height:2.2rem;border-radius:0;border:0;image-rendering:pixelated}
+/* hero portrait: a pixel-art duotone that sharpens into the real photo on hover */
+.orbit{pointer-events:auto}.orbit::before,.orbit::after{display:none}
+.o-spin{position:absolute;inset:0;pointer-events:none}.o-spin.slow{animation:spin 90s steps(90) infinite}
+.pring{position:absolute;fill:currentColor}.or1{left:-6%;top:-6%;width:112%;height:112%;color:var(--ac)}.or2{left:-15%;top:-15%;width:130%;height:130%;color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.orbit-face{position:absolute;inset:0}.orbit-face img{position:absolute;inset:0;width:100%;height:100%}
+.orbit .orbit-px{image-rendering:pixelated;border-radius:0}.orbit .orbit-real{border-radius:50%;object-fit:cover;opacity:0;transition:opacity .35s steps(4)}.orbit:hover .orbit-real{opacity:1}
+/* ================= liquid glass ================= */
+.hero-meta li{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.6);-webkit-backdrop-filter:blur(10px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px -10px rgba(0,0,0,.4);color:var(--fg)}
+@media(min-width:900px){.nav{inset:.7rem auto auto 50%;translate:-50% 0;width:min(calc(100% - 1.6rem),74rem);padding:.55rem 1.1rem;background:transparent;border-radius:999px}}
+@media(max-width:899px){.nav{inset:.6rem .7rem auto .7rem;padding:.5rem .9rem;background:transparent;border-radius:999px}}
+.nav{will-change:auto}
+.nav::before{content:'';position:absolute;inset:0;border-radius:999px;z-index:-1;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.07));backdrop-filter:blur(16px) saturate(1.7) brightness(1.04);-webkit-backdrop-filter:blur(16px) saturate(1.7) brightness(1.04);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -10px 18px rgba(255,255,255,.07),0 14px 32px -16px rgba(0,0,0,.5)}
+/* curiosity labs emblem: pixel logo under a liquid-glass bezel and a drifting glass lens */
+.cl-art{position:sticky;top:7rem;width:100%;max-width:20rem;aspect-ratio:1;display:block}
+.cl-blobs i{position:absolute;border-radius:50%;filter:blur(18px);opacity:.9;animation:blob 9s ease-in-out infinite alternate}
+.cl-blobs i:nth-child(1){width:55%;height:55%;left:-6%;top:6%;background:#5b8cff}.cl-blobs i:nth-child(2){width:50%;height:50%;right:-4%;top:-2%;background:#ff6fae;animation-delay:-3s}.cl-blobs i:nth-child(3){width:50%;height:50%;left:25%;bottom:-8%;background:#2fd4b0;animation-delay:-6s}
+@keyframes blob{to{translate:8% -6%;scale:1.15}}
+.cl-spin{position:absolute;inset:0;animation:spin 40s steps(80) infinite}.cl-spin.rev{animation-duration:120s;animation-direction:reverse}
+.cr1{left:3%;top:3%;width:94%;height:94%;color:var(--ac)}.cr2{left:-6%;top:-6%;width:112%;height:112%;color:color-mix(in srgb,var(--fg) 40%,transparent)}
+.cl-dot{position:absolute;top:calc(3% - 6px);left:calc(50% - 6px);width:12px;height:12px;background:var(--ac)}
+.cl-logo-link{position:absolute;inset:15%;width:auto;display:block;border-radius:0;box-shadow:none;filter:drop-shadow(0 18px 22px rgba(0,0,0,.35))}
+.cl-art .cl-logo{width:100%;height:100%;border-radius:0;image-rendering:pixelated;object-fit:fill}
+.cl-bezel{position:absolute;inset:9%;border-radius:50%;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.4),rgba(255,255,255,.06) 45%,rgba(255,255,255,.22));backdrop-filter:blur(7px) saturate(1.9) brightness(1.08);-webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.08);-webkit-mask:radial-gradient(circle,transparent 84%,#000 85%);mask:radial-gradient(circle,transparent 84%,#000 85%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 6px 8px 14px rgba(255,255,255,.45),inset -8px -10px 16px rgba(0,0,0,.18)}
+.cl-lens{position:absolute;left:30%;top:30%;width:40%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14) 80%);backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.18);-webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 8px 10px 18px rgba(255,255,255,.4),inset -10px -12px 20px rgba(0,0,0,.2),0 18px 36px -10px rgba(0,0,0,.4)}
+.cl-lens{backdrop-filter:url(#liquid) blur(1.5px) saturate(1.8) brightness(1.18)}
+@media(prefers-reduced-motion:reduce){.o-spin.slow,.cl-spin,.cl-blobs i{animation:none}}
+@media(max-width:899px){.cl-art{position:relative;top:0;max-width:15rem}}
