@@ -290,3 +290,24 @@ body::after,.btn::before{display:none}
 .cl-blobs i:nth-child(1){background:#7b3dff}.cl-blobs i:nth-child(2){background:#ff4fd8}.cl-blobs i:nth-child(3){background:#4a8cff}
 /* intro: a Nether loading screen */
 .cp{background:#240808}.cmark{color:#ffe9d8}.cword{color:#e2a98b}.ccount small{color:#e2a98b}
+
+/* ===== fixes: readable type, square block cubes ===== */
+:root{--d:'Pixelify Sans',ui-monospace,monospace;--b:'Manrope',system-ui,sans-serif;--p:'Manrope',system-ui,sans-serif}
+body{-webkit-font-smoothing:antialiased;font-smooth:auto;text-rendering:auto;font-size:1rem;line-height:1.65;font-weight:500}
+/* pixel lettering only for the big display titles; everything you read is a clean sans */
+h3,h4{font-family:var(--b);font-weight:700;letter-spacing:0}
+h1,h2,.hero-name,.hd,.chapter-name,.hat-text h3,.ccount,.num,.stat b{font-family:var(--d)}
+.big,.lead,.tagline{font-family:var(--b);font-weight:600;font-style:normal;letter-spacing:0}
+.big{font-size:clamp(1.05rem,1.7vw,1.35rem);line-height:1.5}
+.tagline{font-size:1.05rem;color:var(--mu)}
+.kicker,.tag,.about-facts dt,.facts dt,.step b,.ix-status,.status,.hero-meta li,.rd span,.nav nav button,.cword,.stat span,.hat-note b,.soon,.chips li{font-family:var(--p);font-weight:700;letter-spacing:.08em}
+.nav nav button{font-size:.72rem}.kicker,.tag,.about-facts dt,.facts dt,.hat-note b{font-size:.7rem}.status,.ix-status,.hero-meta li{font-size:.7rem}.chips li{font-size:.78rem;letter-spacing:.03em;text-transform:none}
+.soon{font-size:.8rem}.stat span{font-size:.8rem}.rd span{font-size:.68rem;text-transform:none;letter-spacing:.02em}
+.btn{font-weight:700;letter-spacing:.02em}.ix-name{font-family:var(--b);font-weight:700}.vals b{font-family:var(--b);font-weight:700}
+.about-text,.hat-text,.ch-text p,.up li p,.cl-text>p{font-family:var(--b);font-weight:500}
+.hd{text-shadow:3px 3px 0 rgba(0,0,0,.22)}
+.num{color:color-mix(in srgb,var(--fg) 7%,transparent);-webkit-text-stroke:0}
+@media(max-width:899px){.nav nav button{font-size:1.5rem;font-family:var(--d)}}
+.deco.d1,.deco.d2{width:var(--s);height:var(--s);aspect-ratio:auto;left:auto;top:auto;border:0}
+.deco.d1{--s:7rem!important;right:6%;top:24%;bottom:auto}.deco.d2{--s:3.6rem!important;right:19%;bottom:8%;top:auto}
+#about .deco.d1{left:5%;right:auto;top:auto;bottom:12%}#about .deco.d2{left:24%;right:auto;bottom:6%}
