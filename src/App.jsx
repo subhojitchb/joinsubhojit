@@ -6,12 +6,12 @@ import { startRunner, startTrackRunner } from './runner.js'
 import { profile, sections, heroMeta, aboutFacts, skills, steps, projects, upcoming, labsFacts, hatsIntro, hats, hatsFinale, labsStages } from './data.js'
 gsap.registerPlugin(ScrollTrigger)
 
-const THEMES = {
-  cobalt: ['#2a4bd7', '#f8f4ea', '#c5cff7', '#ffd36b'], cream: ['#f6f0e4', '#1b2433', '#5d6778', '#b8431f'],
-  mint: ['#d6efe5', '#10312a', '#3f6b5e', '#0b6e54'], lavender: ['#e4dcff', '#241a4a', '#5b4f8f', '#5b36e0'],
-  lime: ['#eaf3bf', '#1d2410', '#4e5a2a', '#3f6a00'], sage: ['#cfe5d6', '#10281c', '#3e6350', '#b8451a'],
-  sky: ['#d3e7ff', '#0f2140', '#425a82', '#1f5fd0'], butter: ['#fff0c4', '#2a2108', '#6e5a1c', '#a14a08'],
-  night: ['#0f1430', '#ece9f5', '#9aa3c7', '#ffd36b'], peach: ['#ffd9c9', '#2d1409', '#7a4a37', '#b53d1a'],
+const THEMES = { // Minecraft dimensions and biomes
+  nether: ['#3a0f10', '#ffe9d8', '#e2a98b', '#ff8c1a'], overworld: ['#9fd0ff', '#0e2340', '#37587f', '#2a8a2a'],
+  cave: ['#1d2126', '#e8eef2', '#9aa8b3', '#3ee6d0'], void: ['#07050d', '#ece6ff', '#8f86bd', '#b36bff'],
+  warped: ['#0d3b3a', '#d9fff6', '#86d3c5', '#1fe0c4'], crimson: ['#3b0b1d', '#ffe3ea', '#e39aae', '#ff5a78'],
+  forest: ['#17331f', '#e6f6d8', '#9cc28d', '#5fe07c'], end: ['#e6e2ae', '#1b1233', '#5d5486', '#7a2cff'],
+  obsidian: ['#0f0919', '#f1e8ff', '#a08fc7', '#c06bff'], ender: ['#1b102e', '#f1e8ff', '#a99bd0', '#8cff6a'],
 }
 const Words = ({ text, cls = 'w' }) => text.split(' ').map((w, i) => <Fragment key={i}>{cls === 'w' ? <span className="wm"><span className="w">{w}</span></span> : <span className="sw">{w}</span>}{' '}</Fragment>)
 
@@ -44,9 +44,8 @@ function ringPts(r) {
   while (x >= y) { for (const [a, b] of [[x, y], [y, x], [-y, x], [-x, y], [-x, -y], [-y, -x], [y, -x], [x, -y]]) set.add((r + a) + ',' + (r + b)); y++; if (err < 0) err += 2 * y + 1; else { x--; err += 2 * (y - x) + 1 } }
   return [...set].map(k => k.split(',').map(Number))
 }
-function PixelRing({ r = 24, dashed = false, className = '' }) {
-  const pts = useMemo(() => ringPts(r).filter(([x, y]) => !dashed || Math.floor((Math.atan2(y - r, x - r) + Math.PI) / (Math.PI / 18)) % 2 === 0), [r, dashed])
-  return <svg className={'pring ' + className} viewBox={`0 0 ${2 * r + 1} ${2 * r + 1}`} shapeRendering="crispEdges" aria-hidden="true">{pts.map(([x, y]) => <rect key={x + ',' + y} x={x} y={y} width="1" height="1" />)}</svg>
+function PixelRing({ dashed = false, className = '' }) { // a smooth thin ring (name kept from the pixel version)
+  return <svg className={'pring ' + className} viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeDasharray={dashed ? '6 8' : undefined} /></svg>
 }
 // an image drawn at adjustable resolution: it can resolve from big chunky pixels into the full picture
 function PixelImage({ src, alt, size }) {
@@ -65,6 +64,12 @@ function PixelImage({ src, alt, size }) {
   }, [src])
   return <canvas ref={ref} className="pxi" width={size[0]} height={size[1]} role="img" aria-label={alt} />
 }
+
+function Cube({ className, top, side, bottom, size }) {
+  const f = n => `url(/tex/${n}.png)`
+  return <span className={'deco ' + className} style={{ '--s': size, '--t': f(top), '--sd': f(side), '--b': f(bottom || side) }} aria-hidden="true"><span className="cube"><i className="f ft" /><i className="f fb" /><i className="f fl" /><i className="f fr" /><i className="f ff" /><i className="f fk" /></span></span>
+}
+const SLOT = { top: 'netherrack', about: 'grass_top', skills: 'diamond_ore', hats: 'obsidian', moodsync: 'warped', hold: 'crimson', clientflow: 'planks', upcoming: 'end_stone', curiosity: 'portal', contact: 'purpur' }
 const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
 
 export default function App() {
@@ -81,7 +86,7 @@ export default function App() {
       tick = t => lenis.current.raf(t * 1000); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0)
     }
     const html = document.documentElement
-    const stopRunner = startRunner(root.current.querySelector('.runner canvas'), { reduce })
+    const stopRunner = startRunner(root.current.querySelector('.runner canvas'), { reduce, world: 'end' })
     const ctx = gsap.context(() => {
       gsap.utils.toArray('[data-theme]').forEach(el => {
         const [bg, fg, mu, a] = THEMES[el.dataset.theme]
@@ -90,6 +95,8 @@ export default function App() {
       })
       gsap.utils.toArray('section[id]').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 50%', end: 'bottom 50%', onToggle: s => s.isActive && setActive(el.id) }))
       gsap.set('.brand-pfp', { autoAlpha: 0, scale: 0.5 })
+      const lvl = document.querySelector('.xp-level span')
+      ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => { lvl.textContent = Math.round(self.progress * 100) } })
       ScrollTrigger.create({ trigger: '#top', start: 'bottom 70%',
         onEnter: () => gsap.to('.brand-pfp', { autoAlpha: 1, scale: 1, duration: reduce ? 0 : 0.5, ease: 'back.out(1.8)' }),
         onLeaveBack: () => gsap.to('.brand-pfp', { autoAlpha: 0, scale: 0.5, duration: reduce ? 0 : 0.3 }) })
@@ -110,8 +117,8 @@ export default function App() {
       let finished = false
       const finish = () => { if (finished) return; finished = true; exit.play() }
       const cnt = document.querySelector('.ccount span'), word = document.querySelector('.cword')
-      stopIntro = startRunner(document.querySelector('.cscene canvas'), { night: true, once: true, auto: true, scale: innerWidth > 700 ? 2 : 1, seconds: 4,
-        onProgress: p => { cnt.textContent = String(Math.round(p * 100)).padStart(2, '0'); word.textContent = p < 0.34 ? 'Curious' : p < 0.67 ? 'Building' : 'Shipping' }, onDone: finish })
+      stopIntro = startRunner(document.querySelector('.cscene canvas'), { world: 'nether', once: true, auto: true, scale: innerWidth > 700 ? 2 : 1, seconds: 4,
+        onProgress: p => { cnt.textContent = String(Math.round(p * 100)).padStart(2, '0'); word.textContent = p < 0.34 ? 'Generating the Nether' : p < 0.67 ? 'Lighting the portal' : 'Spawning player' }, onDone: finish })
       introTimer = setTimeout(finish, 9000)
       gsap.to('.bar', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: 0.2, start: 0, end: 'max' } })
       ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
@@ -234,46 +241,51 @@ export default function App() {
       <div className="curtain" aria-hidden="true">
         <div className="cp cp-top" /><div className="cp cp-bot" />
         <div className="cmark">
-          <p className="cword">Curious</p>
+          <p className="cword">Generating the Nether</p>
           <p className="ccount"><span>00</span><small>%</small></p>
           <div className="cscene"><canvas /></div>
         </div>
       </div>
       <a className="skip" href="#about">Skip to content</a>
-      <div className="bar" aria-hidden="true" />
       <header className="nav">
-        <button className="brand" onClick={() => go('top')} aria-label="Back to top"><img className="brand-pfp" src="/pfp-px.png" width="24" height="24" alt="" /></button>
+        <button className="brand" onClick={() => go('top')} aria-label="Back to top"><img className="brand-pfp" src="/hero.webp" width="64" height="64" alt="" /></button>
         <button className="menu-btn" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
         <nav id="nav" className={open ? 'open' : ''} aria-label="Primary">
           {sections.slice(1).map(([id, l]) => <button key={id} onClick={() => go(id)} aria-current={active === id ? 'true' : undefined}>{l}</button>)}
         </nav>
       </header>
+      <div className="hud" aria-hidden="true">
+        <div className="hearts">{Array.from({ length: 10 }, (_, i) => <i className="heart" key={i} />)}</div>
+        <div className="xp-level"><span>0</span></div>
+        <div className="xp"><div className="bar" /></div>
+      </div>
       <nav className="rail" aria-label="Section progress">
-        {sections.map(([id, l]) => <button key={id} className={'rd' + (active === id ? ' on' : '')} onClick={() => go(id)} aria-label={l}><span>{l}</span></button>)}
+        {sections.map(([id, l]) => <button key={id} className={'rd' + (active === id ? ' on' : '')} style={{ '--tx': `url(/tex/${SLOT[id]}.png)` }} onClick={() => go(id)} aria-label={l}><span>{l}</span></button>)}
       </nav>
 
       <main>
-        <section id="top" data-theme="cobalt" className="hero">
+        <section id="top" data-theme="nether" className="hero">
           <div className="orbit">
             <div className="o-spin"><PixelRing className="or1" r={30} /></div>
             <div className="o-spin slow"><PixelRing className="or2" r={34} dashed /></div>
             <div className="orbit-face">
-              <img className="orbit-px" src="/hero-px.png" width="64" height="64" alt="Portrait of Subhojit Chakraborty" />
-              <img className="orbit-real" src="/hero.webp" width="800" height="800" alt="" aria-hidden="true" />
+              <img className="orbit-real" src="/hero.webp" width="800" height="800" alt="Portrait of Subhojit Chakraborty" />
             </div>
           </div>
           <div className="hero-fade">
             <h1 className="hero-name" aria-label={profile.name}>
               {['Subhojit', 'Chakraborty'].map(w => <span className="line-mask" aria-hidden="true" key={w}>{[...w].map((c, i) => <span className="ch" key={i}>{c}</span>)}</span>)}
             </h1>
+            <span className="splash" aria-hidden="true">Co-founder of Curiosity Labs!</span>
             <p className="hero-sub">I explore ideas, experiment with technology and build things that solve problems.</p>
             <ul className="hero-meta">{heroMeta.map(m => <li key={m}>{m}</li>)}</ul>
           </div>
         </section>
 
-        <section id="about" data-theme="cream" className="pad">
+        <section id="about" data-theme="overworld" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">01</span>
-          <span className="deco d1" aria-hidden="true" /><span className="deco d2" aria-hidden="true" />
+          <Cube className="d1" top="grass_top" side="grass_side" bottom="dirt" size="9rem" />
+          <Cube className="d2" top="planks" side="planks" size="4.5rem" />
           <div className="about-grid">
             <div className="about-side"><h2 className="hd"><Words text="Learning by building." /></h2></div>
             <div className="about-text">
@@ -285,7 +297,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="skills" data-theme="mint" className="pad">
+        <section id="skills" data-theme="cave" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">02</span>
           <h2 className="hd"><Words text="What I work with" /></h2>
           <div className="skills-grid">
@@ -297,7 +309,7 @@ export default function App() {
           </ol>
         </section>
 
-        <section id="hats" data-theme="night" className="hats">
+        <section id="hats" data-theme="void" className="hats">
           <div className="hats-pin">
             <div className="hats-head">
               <p className="kicker">{hatsIntro.kicker}</p>
@@ -340,7 +352,7 @@ export default function App() {
         </section>
 
         {projects.map((p, i) => (
-          <section id={p.id} key={p.id} data-theme={['lavender', 'lime', 'sage'][i]} className={'chapter c' + (i + 1)}>
+          <section id={p.id} key={p.id} data-theme={['warped', 'crimson', 'forest'][i]} className={'chapter c' + (i + 1)}>
             <div className="chapter-in">
               <div className="shot" role="img" aria-label={p.name + ' preview'}>
                 <div className="shot-in"><div className="browser"><div className="browser-bar" aria-hidden="true"><i /><i /><i /><span>{p.demo ? new URL(p.demo).host : p.name}</span></div><PixelImage src={p.shots[0]} alt={p.name + ' screenshot'} size={p.size} /></div></div>
@@ -363,23 +375,24 @@ export default function App() {
             </div>
           </section>))}
 
-        <section id="upcoming" data-theme="sky" className="pad">
+        <section id="upcoming" data-theme="end" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">06</span>
-          <span className="deco d1" aria-hidden="true" /><span className="deco d2" aria-hidden="true" />
+          <Cube className="d1" top="end_stone" side="end_stone" size="9rem" />
+          <Cube className="d2" top="purpur" side="purpur" size="4.5rem" />
           <h2 className="hd"><Words text="Upcoming capabilities" /></h2>
           <p className="soon"><span className="dot" aria-hidden="true" /> Coming soon</p>
           <p className="big"><Words text="Areas I intend to learn. None of these is an existing strength." /></p>
           <ul className="up">{upcoming.map(([t, n, d]) => <li key={t}><span className="tag">Focus area</span><h3>{t}</h3><p>{n}</p><p className="why">{d}</p><span className="soon sm"><span className="dot" aria-hidden="true" /> Coming soon</span></li>)}</ul>
         </section>
 
-        <section id="curiosity" data-theme="butter" className="pad">
+        <section id="curiosity" data-theme="obsidian" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">07</span>
           <div className="cl">
             <div className="cl-art">
               <div className="cl-blobs" aria-hidden="true"><i /><i /><i /></div>
               <div className="cl-spin" aria-hidden="true"><PixelRing className="cr1" r={30} /><b className="cl-dot" /></div>
               <div className="cl-spin rev" aria-hidden="true"><PixelRing className="cr2" r={34} dashed /></div>
-              <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-px.png" width="56" height="56" alt="Curiosity Labs logo" /></a>
+              <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-circle.webp" width="800" height="800" alt="Curiosity Labs logo" /></a>
               <div className="cl-bezel" aria-hidden="true" />
               <div className="cl-lens" aria-hidden="true" />
             </div>
@@ -397,9 +410,10 @@ export default function App() {
           </div>
         </section>
 
-        <section id="contact" data-theme="peach" className="pad">
+        <section id="contact" data-theme="ender" className="pad">
           <span className="rule" aria-hidden="true" /><span className="num" aria-hidden="true">08</span>
-          <span className="deco d1" aria-hidden="true" /><span className="deco d2" aria-hidden="true" />
+          <Cube className="d1" top="obsidian" side="obsidian" size="9rem" />
+          <Cube className="d2" top="glowstone" side="glowstone" size="4.5rem" />
           <h2 className="hd"><Words text="Contact" /></h2>
           <p className="big"><Words text="Interested in what I'm building? Explore my work, follow my experiments and connect with me." /></p>
           <p className="open">Happy to talk about projects, ideas, collaborations, or feedback on anything above.</p>

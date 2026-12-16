@@ -1,13 +1,7 @@
 // A pixel-art boy doing rooftop parkour: sprints, vaults rooftop props, slides under lines, leaps between
 // buildings, climbs up and drops down with a roll. Decorative only. Used for the footer and the opening.
 const D = Math.PI / 180
-const H = 200, LEG = 9, TOP_MIN = 112, TOP_MAX = 152
-const OUT = '#241a24', CAP = { lite: '#d8d5cf', base: '#b9b6b0', dark: '#8d8a84' }
-const PALS = [
-  { base: '#b4573f', lite: '#cf7556', dark: '#8e3f2f', brick: true }, { base: '#46699e', lite: '#6f92c8', dark: '#33507d' },
-  { base: '#cdbd9f', lite: '#e3d6bb', dark: '#a99a7e' }, { base: '#5d6475', lite: '#848ca0', dark: '#444a58' },
-  { base: '#8f5b73', lite: '#b27a92', dark: '#6b3f55' },
-]
+const H = 200, LEG = 9, TOP_MIN = 112, TOP_MAX = 152, TEX = ['netherrack', 'nether_brick', 'obsidian', 'end_stone', 'purpur', 'glowstone', 'lava', 'soul_sand', 'chest', 'tnt_side', 'portal']
 const KEYS = ['lean', 'l1', 'l2', 'u1', 'u2', 'drop']
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 
@@ -26,75 +20,87 @@ export function target(state, phase, fast = 1) {
 
 export function plan(W, rnd) {
   const bs = [], ev = []
-  let x = -80, top = 132
-  while (x < W + 220) {
-    const w = 190 + Math.floor(rnd() * 110), b = { x, w, top, pal: PALS[Math.floor(rnd() * PALS.length)], seed: Math.floor(rnd() * 1e9), props: [], decor: [] }
+  let x = -96, top = 136
+  while (x < W + 240) {
+    const w = 24 * (8 + Math.floor(rnd() * 5)), b = { x, w, top, seed: Math.floor(rnd() * 1e9), props: [], decor: [], fall: rnd() < 0.4 }
     bs.push(b)
-    let px = x + 110 + Math.floor(rnd() * 30)
+    let px = x + 120 + 24 * Math.floor(rnd() * 2)
     while (true) {
       const r = rnd(); let o
-      if (r < 0.4) o = { type: 'ac', w: 22, h: 14, a: -26, b: 26, arc: 34, state: 'jump' }
-      else if (r < 0.62) o = { type: 'crate', w: 16, h: rnd() < 0.5 ? 16 : 22, a: -26, b: 26, state: 'jump' }
-      else if (r < 0.84) o = { type: 'wall', w: 36, h: 12, a: -20, b: 20, arc: 34, state: 'vault' }
-      else o = { type: 'bar', w: 36, h: 42, a: -34, b: 30, arc: 0, state: 'slide' }
-      if (o.type === 'crate') o.arc = o.h + 20
+      if (r < 0.34) o = { type: 'tnt', w: 24, h: 24, a: -26, b: 26, arc: 44, state: 'jump' }
+      else if (r < 0.6) o = { type: 'chest', w: 24, h: 24, a: -26, b: 26, arc: 44, state: 'jump' }
+      else if (r < 0.84) o = { type: 'fence', w: 48, h: 18, a: -20, b: 20, arc: 32, state: 'vault' }
+      else o = { type: 'arch', w: 60, h: 44, a: -34, b: 30, arc: 0, state: 'slide' }
       if (px + o.w + o.b > x + w - 70) break
-      const e = { type: o.type, x: px, w: o.w, h: o.h }; b.props.push(e)
+      b.props.push({ type: o.type, x: px, w: o.w, h: o.h })
       ev.push({ a: px + o.a, b: px + o.w + o.b, y0: top, y1: top, arc: o.arc, state: o.state })
-      px += o.w + o.b + 90 + Math.floor(rnd() * 60)
+      px += o.w + o.b + 90 + 24 * Math.floor(rnd() * 3)
     }
-    for (let k = 0; k < 2; k++) { const dx = x + 24 + Math.floor(rnd() * (w - 60)); if (rnd() < 0.7 && !b.props.some(p => dx > p.x - 24 && dx < p.x + p.w + 14)) b.decor.push({ type: ['antenna', 'tower', 'chimney', 'dish', 'vents'][Math.floor(rnd() * 5)], x: dx }) }
-    const gap = 46 + Math.floor(rnd() * 34), nt = Math.max(TOP_MIN, Math.min(TOP_MAX, top + Math.round(-24 + rnd() * 52))), dy = nt - top
+    for (let k = 0; k < 2; k++) { const dx = x + 24 + 24 * Math.floor(rnd() * (w / 24 - 3)); if (rnd() < 0.7 && !b.props.some(p => dx > p.x - 36 && dx < p.x + p.w + 20)) b.decor.push({ type: Math.floor(rnd() * 3), x: dx }) }
+    const gap = 24 * (2 + Math.floor(rnd() * 2)), lo = Math.max(TOP_MIN, top - 24), hi = Math.min(TOP_MAX, top + 40)
+    const nt = lo + 8 * Math.floor(rnd() * ((hi - lo) / 8 + 1)), dy = nt - top
     const state = dy >= 22 ? 'jump' : dy <= -14 ? 'vault' : 'leap'
-    ev.push({ a: x + w - 12, b: x + w + gap + 14, y0: top, y1: nt, arc: dy > 0 ? 22 + gap * 0.2 : 24 + gap * 0.28 - dy + 6, state })
+    ev.push({ a: x + w - 12, b: x + w + gap + 14, y0: top, y1: nt, arc: dy > 0 ? 22 + gap * 0.2 : 24 + gap * 0.25 - dy, state })
     if (dy >= 22) ev.push({ a: x + w + gap + 14, b: x + w + gap + 58, y0: nt, y1: nt, arc: 0, state: 'roll' })
     x += w + gap; top = nt
   }
   return { bs, ev }
 }
 
-function renderScene(c, W, bs, night, rnd) {
-  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h) }
+function tile(c, im, x, y, w, h, shade = 0) {
+  if (w <= 0 || h <= 0) return
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip()
+  if (im) { c.translate(x, y); c.scale(2, 2); c.imageSmoothingEnabled = false; c.fillStyle = c.createPattern(im, 'repeat'); c.fillRect(0, 0, Math.ceil(w / 2), Math.ceil(h / 2)) } else { c.fillStyle = '#444'; c.fillRect(x, y, w, h) }
+  c.restore()
+  if (shade) { c.fillStyle = `rgba(0,0,0,${shade})`; c.fillRect(x, y, w, h) }
+}
+
+// Minecraft worlds: the Nether (fortress towers over lava) and the End (floating end-stone islands over the void)
+function renderScene(c, W, bs, world, rnd, tex) {
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h) }, nether = world === 'nether'
   c.clearRect(0, 0, W, H)
-  if (night) {
-    for (let i = 0; i < 25; i++) R(0, i * 8, W, 8, `rgb(${15 + i * 0.9 | 0},${20 + i * 1.1 | 0},${48 + i * 2 | 0})`)
-    for (let i = 0; i < 60; i++) R(rnd() * W, rnd() * 70, 1, 1, `rgba(255,255,255,${0.3 + rnd() * 0.6})`)
-    for (let y = -14; y <= 14; y++) { const hw = Math.floor(Math.sqrt(196 - y * y)); R(W * 0.8 - hw, 36 + y, hw * 2, 1, '#f4efd8') }
-    R(W * 0.8 - 5, 34, 4, 4, '#dcd5b8'); R(W * 0.8 + 3, 42, 3, 3, '#dcd5b8')
-  }
-  for (let x = -10, k = 0; x < W + 20; k++) { // distant skyline
-    const w = 26 + Math.floor(rnd() * 34), h = 46 + Math.floor(rnd() * 70)
-    R(x, H - h, w, h, night ? (k % 2 ? '#1c2347' : '#232c58') : 'rgba(36,26,36,0.08)')
-    if (night) for (let wy = H - h + 6; wy < H - 6; wy += 9) for (let wx = x + 4; wx < x + w - 5; wx += 8) if (rnd() < 0.18) R(wx, wy, 3, 4, rnd() < 0.7 ? '#ffd36b' : '#3a4678')
-    x += w + Math.floor(rnd() * 6)
+  for (let i = 0; i < 25; i++) { const t = i / 24; R(0, i * 8, W, 8, nether ? `rgb(${36 + t * 70 | 0},${8 + t * 14 | 0},${8 + t * 6 | 0})` : `rgb(${27 - t * 20 | 0},${16 - t * 11 | 0},${46 - t * 30 | 0})`) }
+  if (nether) {
+    for (let x = 0; x < W; x += 24) { const h = 24 * Math.floor(rnd() * 5); if (h) R(x, 0, 24, h, '#190505'); if (rnd() < 0.5) R(x, h, 24, 8, '#190505') }
+    const gx = W * 0.62; R(gx, 40, 72, 72, 'rgba(233,233,233,.5)'); R(gx, 40, 72, 6, 'rgba(255,255,255,.35)'); R(gx + 12, 70, 14, 4, 'rgba(70,70,70,.6)'); R(gx + 46, 70, 14, 4, 'rgba(70,70,70,.6)'); R(gx + 28, 88, 16, 5, 'rgba(70,70,70,.6)')
+    for (let k = 0; k < 5; k++) R(gx + 4 + k * 14, 112, 8, 14 + (k % 3) * 8, 'rgba(220,220,220,.45)')
+    for (let i = 0; i < 40; i++) R(rnd() * W, rnd() * H, 2, 2, `rgba(255,${120 + rnd() * 80 | 0},40,${0.25 + rnd() * 0.5})`)
+    tile(c, tex.lava, 0, H - 24, W, 24); for (let i = 0; i < 9; i++) R(0, H - 24 - (i + 1) * 4, W, 4, `rgba(255,110,20,${0.24 - i * 0.026})`)
+  } else {
+    for (let i = 0; i < 90; i++) R(rnd() * W, rnd() * 140, i % 7 ? 1 : 2, i % 7 ? 1 : 2, `rgba(${200 + rnd() * 55 | 0},${190 + rnd() * 50 | 0},255,${0.3 + rnd() * 0.7})`)
+    for (let k = 0; k < Math.ceil(W / 260); k++) { const ix = rnd() * W, iy = 50 + rnd() * 90, iw = 72 + rnd() * 100; for (let row = 0; row < 4; row++) R(ix + row * 12, iy + row * 8, iw - row * 24, 8, 'rgba(222,218,160,.10)') }
+    for (let i = 0; i < 10; i++) R(0, H - 70 + i * 7, W, 7, `rgba(150,60,255,${0.015 * (i + 1)})`)
   }
   for (const b of bs) {
-    const { x, w, top, pal } = b, r = rng(b.seed), bot = H
-    R(x, top, w, bot - top, OUT); R(x + 1, top + 4, w - 2, bot - top - 4, pal.base)
-    R(x + 1, top + 4, 2, bot - top - 4, pal.lite); R(x + w - 3, top + 4, 2, bot - top - 4, pal.dark)
-    if (pal.brick) for (let yy = top + 9; yy < bot; yy += 4) { R(x + 3, yy, w - 6, 1, pal.dark); for (let xx = x + 3 + ((yy / 4 | 0) % 2) * 5; xx < x + w - 3; xx += 10) R(xx, yy - 3, 1, 3, pal.dark) }
-    R(x + 1, top + 4, w - 2, 3, pal.dark)
-    for (let wy = top + 14; wy < bot - 12; wy += 18) for (let wx = x + 9; wx < x + w - 17; wx += 15) {
-      R(wx - 1, wy - 1, 10, 12, OUT); const lit = r() < (night ? 0.55 : 0.32)
-      R(wx, wy, 8, 10, lit ? '#ffd36b' : '#27304a'); if (lit) { R(wx + 3, wy, 1, 10, '#c99a3a'); R(wx, wy + 4, 8, 1, '#c99a3a') } else { R(wx + 1, wy + 1, 2, 2, '#4a5a86'); R(wx + 3, wy + 3, 1, 1, '#4a5a86') }
-      R(wx - 2, wy + 10, 12, 2, CAP.lite); R(wx - 2, wy + 12, 12, 1, pal.dark)
+    const { x, w, top } = b, r = rng(b.seed)
+    if (nether) {
+      tile(c, tex.netherrack, x, top + 24, w, H - top - 24); tile(c, tex.nether_brick, x, top, w, 24)
+      for (let k = 0; k < 2; k++) tile(c, tex.glowstone, x + 24 * Math.floor(r() * (w / 24)), top + 24 * (1 + Math.floor(r() * 2)), 24, 24)
+      for (let i = 0; i < 6; i++) R(x, H - 36 + i * 6, w, 6, `rgba(0,0,0,${0.06 * (i + 1)})`)
+      if (b.fall) tile(c, tex.lava, x + w - 8, top + 24, 8, H - top - 24)
+      R(x, top, w, 2, 'rgba(255,255,255,.14)'); R(x, top + 24, w, 4, 'rgba(0,0,0,.25)')
+    } else {
+      tile(c, tex.end_stone, x, top, w, 24); for (let k = 1; k <= 3; k++) if (w - 48 * k > 0) tile(c, tex.end_stone, x + 24 * k, top + 24 * k, w - 48 * k, 24, 0.1 * k)
+      R(x, top, w, 2, 'rgba(255,255,255,.35)')
     }
-    if (r() < 0.5) { R(x + w - 10, top + 7, 3, bot, pal.dark); R(x + w - 10, top + 7, 1, bot, pal.lite) }
-    R(x - 2, top, w + 4, 1, OUT); R(x - 2, top + 1, w + 4, 3, CAP.lite); R(x - 2, top + 4, w + 4, 1, OUT); R(x - 1, top + 3, w + 2, 1, CAP.dark)
     for (const d of b.decor) {
       const dx = d.x
-      if (d.type === 'antenna') { R(dx, top - 30, 2, 30, '#3a3340'); R(dx - 5, top - 26, 12, 1, '#3a3340'); R(dx - 4, top - 21, 10, 1, '#3a3340'); R(dx - 3, top - 16, 8, 1, '#3a3340') }
-      if (d.type === 'tower') { R(dx, top - 10, 2, 10, OUT); R(dx + 14, top - 10, 2, 10, OUT); R(dx + 2, top - 5, 12, 1, OUT); R(dx - 1, top - 25, 18, 15, OUT); R(dx, top - 24, 16, 13, '#9a6a45'); R(dx, top - 21, 16, 1, '#6d4a33'); R(dx, top - 15, 16, 1, '#6d4a33'); R(dx + 2, top - 28, 12, 3, OUT); R(dx + 4, top - 31, 8, 3, OUT); R(dx + 3, top - 27, 10, 2, '#6d4a33') }
-      if (d.type === 'chimney') { R(dx - 1, top - 18, 12, 3, OUT); R(dx, top - 17, 10, 1, CAP.lite); R(dx, top - 16, 10, 16, OUT); R(dx + 1, top - 15, 8, 15, '#a24f3a'); for (let yy = top - 12; yy < top; yy += 4) R(dx + 1, yy, 8, 1, '#7e3b2b') }
-      if (d.type === 'dish') { R(dx + 3, top - 8, 2, 8, OUT); R(dx, top - 15, 8, 7, OUT); R(dx + 1, top - 14, 6, 5, '#d8d5cf'); R(dx + 6, top - 16, 2, 3, OUT) }
-      if (d.type === 'vents') { R(dx - 1, top - 10, 6, 10, OUT); R(dx, top - 9, 4, 9, CAP.base); R(dx - 2, top - 11, 8, 2, OUT); R(dx + 9, top - 7, 6, 7, OUT); R(dx + 10, top - 6, 4, 6, CAP.base); R(dx + 8, top - 8, 8, 2, OUT) }
+      if (nether) {
+        if (d.type === 0) { R(dx + 2, top - 14, 6, 14, '#ff8c1a'); R(dx + 8, top - 24, 6, 24, '#ffd24a'); R(dx + 14, top - 12, 6, 12, '#ff8c1a'); R(dx + 6, top - 10, 10, 10, '#ffd24a') }
+        if (d.type === 1) { R(dx + 8, top - 6, 8, 6, '#e8d5b0'); R(dx + 2, top - 16, 20, 10, '#c0392b'); R(dx + 6, top - 12, 4, 4, '#f4c9c0') }
+        if (d.type === 2) { tile(c, tex.soul_sand, dx, top - 24, 24, 24); R(dx + 8, top - 42, 8, 16, '#5fd9ff'); R(dx + 10, top - 36, 4, 8, '#d8f6ff') }
+      } else {
+        if (d.type === 0) { tile(c, tex.obsidian, dx, top - 110, 24, 110); R(dx + 4, top - 140, 16, 16, '#ff6bd6'); R(dx + 8, top - 136, 8, 8, '#ffffff'); R(dx - 2, top - 112, 28, 4, '#241a47') }
+        if (d.type === 1) { R(dx + 10, top - 28, 4, 28, '#f1f1f1'); R(dx + 8, top - 34, 8, 8, '#e8d6ff') }
+        if (d.type === 2) { R(dx + 8, top - 34, 6, 34, '#8a5aa8'); R(dx + 3, top - 44, 16, 12, '#b57bd0'); R(dx + 14, top - 22, 8, 6, '#8a5aa8') }
+      }
     }
     for (const p of b.props) {
       const y = top - p.h
-      if (p.type === 'ac') { R(p.x, y, p.w, p.h, OUT); R(p.x + 1, y + 1, p.w - 2, p.h - 2, '#b8bec9'); R(p.x + 1, y + 1, p.w - 2, 2, '#dde2ea'); for (let i = p.x + 3; i < p.x + p.w - 9; i += 3) R(i, y + 5, 1, p.h - 8, '#8c93a1'); R(p.x + p.w - 9, y + 4, 6, 6, OUT); R(p.x + p.w - 8, y + 5, 4, 4, '#4d5566'); R(p.x + p.w - 7, y + 6, 2, 2, '#aeb5c3') }
-      if (p.type === 'crate') { R(p.x, y, p.w, p.h, OUT); R(p.x + 1, y + 1, p.w - 2, p.h - 2, '#b9814f'); R(p.x + 1, y + 1, p.w - 2, 1, '#d19a64'); for (let yy = y + 6; yy < top - 2; yy += 6) R(p.x + 1, yy, p.w - 2, 1, '#8f5f36'); for (let i = 2; i < p.w - 2; i++) R(p.x + i, y + 2 + Math.round(i * (p.h - 5) / (p.w - 4)), 1, 1, '#8f5f36') }
-      if (p.type === 'wall') { R(p.x, y, p.w, p.h, OUT); R(p.x + 1, y + 1, p.w - 2, p.h - 2, '#b4573f'); for (let yy = y + 4; yy < top - 1; yy += 4) { R(p.x + 1, yy, p.w - 2, 1, '#8e3f2f'); for (let xx = p.x + 3 + ((yy / 4 | 0) % 2) * 5; xx < p.x + p.w - 1; xx += 10) R(xx, yy - 3, 1, 3, '#8e3f2f') } R(p.x - 1, y - 1, p.w + 2, 3, OUT); R(p.x, y, p.w, 1, CAP.lite) }
-      if (p.type === 'bar') { R(p.x, y, 3, p.h, OUT); R(p.x + 1, y, 1, p.h, '#8c93a1'); R(p.x + p.w - 3, y, 3, p.h, OUT); R(p.x + p.w - 2, y, 1, p.h, '#8c93a1'); R(p.x, y - 3, p.w, 3, OUT); R(p.x, y - 2, p.w, 1, '#8c93a1'); ['#e8384f', '#f4f1ea', '#46699e', '#ffd36b'].forEach((col, k) => { const cx = p.x + 6 + k * 7; R(cx, y, 6, 8, OUT); R(cx + 1, y, 4, 7, col) }) }
+      if (p.type === 'tnt') tile(c, tex.tnt_side, p.x, y, 24, 24)
+      if (p.type === 'chest') tile(c, tex.chest, p.x, y, 24, 24)
+      if (p.type === 'fence') { const t = nether ? tex.nether_brick : tex.purpur; tile(c, t, p.x + 4, y, 8, p.h); tile(c, t, p.x + p.w - 12, y, 8, p.h); tile(c, t, p.x, y + 3, p.w, 4); tile(c, t, p.x, y + 10, p.w, 4) }
+      if (p.type === 'arch') { const y0 = y - 18; tile(c, tex.obsidian, p.x, y0, 18, p.h + 18); tile(c, tex.obsidian, p.x + p.w - 18, y0, 18, p.h + 18); tile(c, tex.obsidian, p.x, y0, p.w, 18); if (nether) { c.globalAlpha = 0.5; tile(c, tex.portal, p.x + 18, y0 + 18, p.w - 36, p.h); c.globalAlpha = 1 } }
     }
   }
 }
@@ -102,9 +108,13 @@ function renderScene(c, W, bs, night, rnd) {
 let sprites = null
 const loadSprites = () => sprites || (sprites = Promise.all(['body', 'legL', 'legR'].map(n => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `/boy-${n}.png` }))).then(([body, legL, legR]) => (body && legL && legR ? { body, legL, legR } : null)))
 
-export function startRunner(canvas, { reduce = false, night = false, scale = 1, once = false, auto = false, seconds = 0, onProgress, onDone } = {}) {
+const loadImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src })
+let assets = null
+const loadAssets = () => assets || (assets = Promise.all([loadSprites(), ...TEX.map(n => loadImg(`/tex/${n}.png`))]).then(([sp, ...ims]) => ({ sp, tex: Object.fromEntries(TEX.map((n, i) => [n, ims[i]])) })))
+
+export function startRunner(canvas, { reduce = false, world = 'end', scale = 1, once = false, auto = false, seconds = 0, onProgress, onDone } = {}) {
   const ctx = canvas.getContext('2d'), sc = document.createElement('canvas'), sctx = sc.getContext('2d')
-  let W = 0, bs = [], ev = [], boy, raf = 0, running = false, last = 0, frame = 0, dust = [], dead = false, imgs = null, speed = 150, fast = 1
+  let W = 0, bs = [], ev = [], boy, raf = 0, running = false, last = 0, frame = 0, dust = [], dead = false, imgs = null, tex = {}, seed = 1, clock = 0, speed = 150, fast = 1
   const parts = (hx, hy, p) => {
     const leg = (img, rx, ox, ang, up) => { ctx.save(); ctx.translate(hx + rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, ox, -1); ctx.restore() }
     leg(imgs.legR, 5, -5, p.l2, p.u2); leg(imgs.legL, -5, -6, p.l1, p.u1)
@@ -117,21 +127,28 @@ export function startRunner(canvas, { reduce = false, night = false, scale = 1, 
     if (boy.roll !== null) { ctx.save(); ctx.translate(hx, Math.round(boy.y - 22)); ctx.rotate(boy.roll * 360 * D); parts(0, 13, p); ctx.restore() }
     else parts(hx, Math.round(boy.y - LEG + p.drop + boy.bob), p)
   }
+  function dragon() {
+    const x = ((clock * 36) % (W + 360)) - 180, y = 34 + Math.sin(clock * 0.9) * 10, f = Math.floor(clock * 3) % 2
+    const R = (dx, dy, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x + dx), Math.round(y + dy), w, h) }
+    ctx.globalAlpha = 0.9; R(0, 6, 72, 14, '#150d1f'); R(72, 4, 22, 16, '#1d1230'); R(88, 8, 6, 4, '#ff3df0'); R(94, 12, 10, 6, '#150d1f'); R(-30, 10, 30, 6, '#150d1f'); R(-52, 12, 22, 4, '#150d1f')
+    R(18, f ? -30 : -10, 46, 8, '#1d1230'); R(26, f ? -40 : -20, 30, 6, '#1d1230'); ctx.globalAlpha = 1
+  }
   function draw() {
     ctx.clearRect(0, 0, W, H); ctx.drawImage(sc, 0, 0)
-    for (const d of dust) { ctx.globalAlpha = Math.max(0, d.life); ctx.fillStyle = night ? '#9aa3c7' : '#f4f1ea'; ctx.fillRect(Math.round(d.x), Math.round(d.y), 2, 2) }
+    if (world === 'end') dragon()
+    for (const d of dust) { ctx.globalAlpha = Math.max(0, d.life); ctx.fillStyle = world === 'nether' ? '#ffb27a' : '#d8c8ff'; ctx.fillRect(Math.round(d.x), Math.round(d.y), 2, 2) }
     ctx.globalAlpha = 1; drawBoy()
   }
+  const paint = () => { sc.width = W; sc.height = H; renderScene(sctx, W, bs, world, rng(seed + 1), tex) }
   const surface = x => { let t = bs[0].top; for (const b of bs) if (b.x <= x) t = b.top; return t }
   function fresh() {
-    const seed = Math.floor(Math.random() * 1e9), r = rng(seed); ({ bs, ev } = plan(W, r))
-    sc.width = W; sc.height = H; renderScene(sctx, W, bs, night, rng(seed + 1))
+    seed = Math.floor(Math.random() * 1e9); ({ bs, ev } = plan(W, rng(seed))); paint()
     boy = { x: -30, y: bs[0].top, bob: 0, roll: null, pose: target('run', 0) }; dust = []
     speed = seconds ? (W + 60) / seconds : 150; fast = speed > 220 ? 0.55 : 1
   }
   function step(now) {
     if (!running) return
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; frame++
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; frame++; clock += dt
     boy.x += speed * dt
     const e = ev.find(e => boy.x >= e.a && boy.x <= e.b); let state = 'run'; boy.roll = null
     if (e) { state = e.state; const u = (boy.x - e.a) / (e.b - e.a); boy.y = e.y0 + (e.y1 - e.y0) * u - e.arc * 4 * u * (1 - u); if (state === 'roll') boy.roll = u } else boy.y = surface(boy.x)
@@ -154,7 +171,7 @@ export function startRunner(canvas, { reduce = false, night = false, scale = 1, 
   const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0 })
   const ro = new ResizeObserver(() => { if (!once || !running) resize() })
   resize(); ro.observe(canvas.parentElement)
-  loadSprites().then(i => { if (dead) return; imgs = i; if (!i) { onDone?.(); return } if (reduce) { draw(); return } if (auto) start(); else io.observe(canvas) })
+  loadAssets().then(a => { if (dead) return; imgs = a.sp; tex = a.tex; paint(); draw(); if (!imgs) { onDone?.(); return } if (reduce) return; if (auto) start(); else io.observe(canvas) })
   return () => { dead = true; stop(); io.disconnect(); ro.disconnect() }
 }
 
@@ -168,7 +185,7 @@ function paintParts(ctx, imgs, hx, hy, p) {
 // He runs when the page moves, stands still when it stops, and hops each hurdle (the gaps between panels).
 export function startTrackRunner(canvas, { getOffset, getGates, scale = 2, reduce = false } = {}) {
   const ctx = canvas.getContext('2d'), root = document.documentElement, TH = 112, GY = 100
-  let W = 0, imgs = null, raf = 0, running = false, dead = false, lastOff = 0, lastT = 0, phase = 0, runAmt = 0, fg = '#fff', fr = 0
+  let W = 0, imgs = null, raf = 0, running = false, dead = false, lastOff = 0, lastT = 0, phase = 0, runAmt = 0, fg = '#fff', ac = '#ffd36b', fr = 0
   const pose = target('idle', 0), sky = []
   { const r = rng(5); for (let i = 0, x = 0; i < 40; i++) { const w = 22 + Math.floor(r() * 30); sky.push({ x, w, h: 20 + Math.floor(r() * 46) }); x += w + Math.floor(r() * 10) } }
   const skyW = sky[sky.length - 1].x + sky[sky.length - 1].w + 10
@@ -177,7 +194,7 @@ export function startTrackRunner(canvas, { getOffset, getGates, scale = 2, reduc
     ctx.clearRect(0, 0, W, TH)
     const so = off * 0.25; for (let rep = -1; rep < Math.ceil(W / skyW) + 1; rep++) for (const b of sky) R(rep * skyW + b.x - (so % skyW), GY - b.h, b.w, b.h, 0.09)
     R(0, GY, W, 2); for (let x = -((off) % 24); x < W; x += 24) R(x, GY + 6, 8, 1, 0.3)
-    for (let x = -(off % 150) + 60; x < W; x += 150) { R(x, GY - 34, 2, 34); R(x - 3, GY - 38, 10, 4); R(x - 1, GY - 34, 6, 1, 0.5) } // street lamps
+    for (let x = -(off % 150) + 60; x < W; x += 150) { ctx.globalAlpha = 1; ctx.fillStyle = '#7a5230'; ctx.fillRect(x, GY - 18, 4, 18); ctx.fillStyle = ac; ctx.fillRect(x - 1, GY - 26, 6, 8); ctx.fillStyle = '#fff3b0'; ctx.fillRect(x + 1, GY - 24, 2, 4) } // torches
     for (const g of getGates()) { const sx = g / scale - off; if (sx > -20 && sx < W + 20) { R(sx, GY - 16, 2, 16); R(sx + 12, GY - 16, 2, 16); R(sx, GY - 17, 14, 2) } }
     ctx.globalAlpha = 1
     if (imgs) { ctx.imageSmoothingEnabled = false; paintParts(ctx, imgs, Math.round(W * 0.16), Math.round(GY - LEG + pose.drop - lift + bob), pose) }
@@ -185,7 +202,7 @@ export function startTrackRunner(canvas, { getOffset, getGates, scale = 2, reduc
   function frame(now) {
     if (!running) return
     const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; fr++
-    if (fr % 30 === 0) fg = getComputedStyle(root).getPropertyValue('--fg').trim() || '#fff'
+    if (fr % 30 === 0) { const cs = getComputedStyle(root); fg = cs.getPropertyValue('--fg').trim() || '#fff'; ac = cs.getPropertyValue('--ac').trim() || '#ffd36b' }
     const off = getOffset() / scale, d = off - lastOff; lastOff = off
     runAmt += (Math.min(1, Math.abs(d) / dt / 45) - runAmt) * (1 - Math.exp(-dt * 9)); phase += Math.abs(d) * 0.13
     const bx = Math.round(W * 0.16); let state = null, lift = 0
