@@ -1,7 +1,8 @@
 // A pixel-art boy doing rooftop parkour: sprints, vaults rooftop props, slides under lines, leaps between
 // buildings, climbs up and drops down with a roll. Decorative only. Used for the footer and the opening.
 const D = Math.PI / 180
-const H = 200, LEG = 9, TOP_MIN = 112, TOP_MAX = 152, TEX = ['netherrack', 'nether_brick', 'obsidian', 'end_stone', 'purpur', 'glowstone', 'lava', 'soul_sand', 'chest', 'tnt_side', 'portal']
+const H = 200, LEG = 13, TOP_MIN = 112, TOP_MAX = 152, TEX = ['netherrack', 'nether_brick', 'obsidian', 'end_stone', 'purpur', 'glowstone', 'lava', 'soul_sand', 'chest', 'tnt_side', 'portal']
+const SPR = { bx: -20, by: -52, legL: { rx: -5, ox: -8, oy: -2 }, legR: { rx: 4, ox: -5, oy: -2 }, roll: 14 }
 const KEYS = ['lean', 'l1', 'l2', 'u1', 'u2', 'drop']
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 
@@ -11,7 +12,7 @@ export function target(state, phase, fast = 1) {
     case 'jump': return { lean: 3, l1: 50, l2: 35, u1: 3, u2: 4, drop: 0 }
     case 'leap': return { lean: 8, l1: 62, l2: -55, u1: 2, u2: 2, drop: 0 }
     case 'vault': return { lean: 34, l1: -50, l2: -65, u1: 3, u2: 3, drop: 0 }
-    case 'slide': return { lean: -75, l1: 80, l2: 85, u1: 0, u2: 0, drop: 7 }
+    case 'slide': return { lean: -75, l1: 80, l2: 85, u1: 0, u2: 0, drop: LEG - 2 }
     case 'idle': return { lean: 0, l1: 0, l2: 0, u1: 0, u2: 0, drop: 0 }
     case 'roll': return { lean: 0, l1: 75, l2: 75, u1: 0, u2: 0, drop: 0 }
     default: return { lean: 4, l1: 38 * s, l2: -38 * s, u1: 3 * Math.max(0, c), u2: 3 * Math.max(0, -c), drop: 0 }
@@ -116,15 +117,15 @@ export function startRunner(canvas, { reduce = false, world = 'end', scale = 1, 
   const ctx = canvas.getContext('2d'), sc = document.createElement('canvas'), sctx = sc.getContext('2d')
   let W = 0, bs = [], ev = [], boy, raf = 0, running = false, last = 0, frame = 0, dust = [], dead = false, imgs = null, tex = {}, seed = 1, clock = 0, speed = 150, fast = 1
   const parts = (hx, hy, p) => {
-    const leg = (img, rx, ox, ang, up) => { ctx.save(); ctx.translate(hx + rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, ox, -1); ctx.restore() }
-    leg(imgs.legR, 5, -5, p.l2, p.u2); leg(imgs.legL, -5, -6, p.l1, p.u1)
-    ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.drawImage(imgs.body, -25, -53); ctx.restore()
+    const leg = (img, g, ang, up) => { ctx.save(); ctx.translate(hx + g.rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, g.ox, g.oy); ctx.restore() }
+    leg(imgs.legR, SPR.legR, p.l2, p.u2); leg(imgs.legL, SPR.legL, p.l1, p.u1)
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.drawImage(imgs.body, SPR.bx, SPR.by); ctx.restore()
   }
   function drawBoy() {
     if (!imgs || !boy) return
     ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1
     const p = boy.pose, hx = Math.round(boy.x)
-    if (boy.roll !== null) { ctx.save(); ctx.translate(hx, Math.round(boy.y - 22)); ctx.rotate(boy.roll * 360 * D); parts(0, 13, p); ctx.restore() }
+    if (boy.roll !== null) { ctx.save(); ctx.translate(hx, Math.round(boy.y - LEG - SPR.roll)); ctx.rotate(boy.roll * 360 * D); parts(0, SPR.roll, p); ctx.restore() }
     else parts(hx, Math.round(boy.y - LEG + p.drop + boy.bob), p)
   }
   function dragon() {
@@ -176,9 +177,9 @@ export function startRunner(canvas, { reduce = false, world = 'end', scale = 1, 
 }
 
 function paintParts(ctx, imgs, hx, hy, p) {
-  const leg = (img, rx, ox, ang, up) => { ctx.save(); ctx.translate(hx + rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, ox, -1); ctx.restore() }
-  leg(imgs.legR, 5, -5, p.l2, p.u2); leg(imgs.legL, -5, -6, p.l1, p.u1)
-  ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.drawImage(imgs.body, -25, -53); ctx.restore()
+  const leg = (img, g, ang, up) => { ctx.save(); ctx.translate(hx + g.rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, g.ox, g.oy); ctx.restore() }
+  leg(imgs.legR, SPR.legR, p.l2, p.u2); leg(imgs.legL, SPR.legL, p.l1, p.u1)
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.drawImage(imgs.body, SPR.bx, SPR.by); ctx.restore()
 }
 
 // A scroll-driven runner: the boy runs in place while the world (street lamps, skyline, hurdles) scrolls with the page.

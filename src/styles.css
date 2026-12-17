@@ -312,56 +312,18 @@ h1,h2,.hero-name,.hd,.chapter-name,.hat-text h3,.ccount,.num,.stat b{font-family
 .deco.d1{--s:7rem!important;right:6%;top:24%;bottom:auto}.deco.d2{--s:3.6rem!important;right:19%;bottom:8%;top:auto}
 #about .deco.d1{left:5%;right:auto;top:auto;bottom:12%}#about .deco.d2{left:24%;right:auto;bottom:6%}
 
-/* ================= smooth pass: same Minecraft look, softer motion and edges ================= */
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
-.lenis.lenis-scrolling iframe{pointer-events:none}
-:root{--ease:cubic-bezier(.22,.8,.24,1)}
-body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-h1,h2,h3,h4,.ccount,.num{text-rendering:geometricPrecision}
-
-/* intro name: a clean, heavy face with a smooth stone-and-extrude finish instead of stepped pixel letters */
-.hero-name{font-family:'Manrope',system-ui,sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1.02;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
-.hero-name .line-mask{padding:.05em .1em .2em 0;margin:-.05em 0 -.2em;line-height:1.1}
-.hero-name .ch{color:#f4f4f4;-webkit-text-stroke:0;letter-spacing:-.04em;will-change:transform;
-  text-shadow:1px 1px 0 #d6d6d6,2px 2px 0 #bcbcbc,3px 3px 0 #9d9d9d,4px 4px 0 #7c7c7c,5px 5px 0 #5c5c5c,6px 6px 0 #3c3c3c,7px 7px 0 #262626,10px 14px 18px rgba(0,0,0,.4)}
-.splash{font-family:'Manrope',system-ui,sans-serif;font-weight:800;text-shadow:2px 2px 0 #3f3f00,0 4px 10px rgba(0,0,0,.3);animation-timing-function:cubic-bezier(.45,0,.55,1)}
-
-/* headings: soft depth rather than a hard offset */
-.hd,.chapter-name,.ccount{text-shadow:2px 2px 0 rgba(0,0,0,.26),0 6px 20px rgba(0,0,0,.22)}
-
-/* every dimension blends into the next, no hard texture edge */
-[data-theme]::before{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent)}
-#top::before{-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)}
-.hero::after{content:'';position:absolute;inset:auto 0 0;height:22vh;pointer-events:none;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.18));z-index:1}
-
-/* GUI: stone buttons, tags, windows ease between states */
-.btn,.chips li,.status,.ix-status,.up li,.rd,.rd span,.index button,.links a,.skill-col li{transition-timing-function:var(--ease)}
-.btn{transition:background-color .3s,color .3s,box-shadow .3s,translate .25s var(--ease),opacity .3s,filter .3s}
-.btn:hover{filter:brightness(1.08)}.btn:active{translate:0 2px;filter:brightness(.95);transition-duration:.08s}
-.chips li{transition:translate .35s var(--ease),color .3s,box-shadow .3s,background-color .3s}
-.up li{transition:translate .5s var(--ease),box-shadow .4s,background-color .3s}.up li:hover{box-shadow:0 0 0 2px #000,0 18px 30px -16px rgba(0,0,0,.5)}
-.index button{transition:padding-left .55s var(--ease),color .35s}
-.skill-col li{transition:padding-left .5s var(--ease),color .35s}
-.links a{transition:translate .45s var(--ease),color .3s}
-.nav nav button{transition:opacity .3s}
-.nav nav button::after{transition:transform .5s var(--ease)}
-.brand-pfp{will-change:transform,opacity}
-
-/* hotbar + HUD */
-.rd{transition:scale .4s var(--ease),filter .3s,box-shadow .3s,outline-color .3s}
-.rd:not(.on):hover{scale:1.07;filter:brightness(1.18)}
-.rd span{translate:-50% 5px;transition:opacity .25s,translate .35s var(--ease)}.rd:hover span,.rd:focus-visible span{translate:-50% 0}
-.bar{transition:none}.xp{overflow:hidden}
-.heart{animation:heartbeat 2.6s cubic-bezier(.45,0,.55,1) infinite}.heart:nth-child(odd){animation-delay:-.4s}
-@keyframes heartbeat{0%,100%{translate:0 0}50%{translate:0 -1px}}
-
-/* 3D blocks and rings: composited, steady */
-.deco,.num{will-change:transform}
-.cube{will-change:transform;backface-visibility:hidden}
-.f{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.browser{transition:box-shadow .4s}
-.shot-in{will-change:transform}
-
-@media(prefers-reduced-motion:reduce){.heart{animation:none}.btn,.chips li,.up li,.rd{transition-duration:.01ms}}
+/* ===== no glass: solid Minecraft-style bar, tooltip tags, plain emblem; new fonts for the hero ===== */
+.nav::before{display:none}
+.nav{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:3px solid rgba(0,0,0,.5);box-shadow:0 3px 0 rgba(255,255,255,.06);border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(min-width:900px){.nav{inset:0 0 auto 0;translate:none;width:auto;padding:.6rem clamp(1rem,4vw,3rem);border-radius:0}}
+@media(max-width:899px){.nav{inset:0 0 auto 0;padding:.6rem 1rem;border-radius:0}}
+.brand-pfp{width:2.3rem;height:2.3rem;border:2px solid #000;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.hero-meta li{background:#100010;border:0;border-radius:0;margin:2px;color:#e9e0ff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 2px #4a14b8,0 0 0 2px #100010}
+.cl-bezel,.cl-lens{display:none}.cl-blobs i{opacity:.5}
+.orbit .orbit-real{border:4px solid #000;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.hero-name,.hero-name .ch{font-family:'Pixelify Sans',monospace!important;font-weight:700}
+.hero-name .ch{-webkit-text-stroke:3px #1c1c1c;text-shadow:0 -2px 0 #fff,3px 4px 0 #555,5px 8px 0 #1a1a1a;letter-spacing:.01em}
+.hero-sub,.splash,.hero-meta li{font-family:'Pixelify Sans',monospace!important}
+.hero-sub{font-size:1.25rem;font-weight:500;line-height:1.45;max-width:30ch;color:#ffd9bf}
+.splash{font-weight:700;font-size:clamp(1rem,1.7vw,1.5rem)}
+.hero-meta li{font-size:.9rem;text-transform:none;letter-spacing:.02em;font-weight:500}

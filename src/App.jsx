@@ -82,7 +82,7 @@ export default function App() {
     let tick, mm, stopIntro, introTimer, heroReady = false, navHidden = false, cleanups = []
     if (reduce) document.querySelector('.curtain').style.display = 'none'
     else {
-      lenis.current = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, touchMultiplier: 1.3 }); lenis.current.on('scroll', ScrollTrigger.update)
+      lenis.current = new Lenis({ lerp: 0.09 }); lenis.current.on('scroll', ScrollTrigger.update)
       tick = t => lenis.current.raf(t * 1000); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0)
     }
     const html = document.documentElement
@@ -90,7 +90,7 @@ export default function App() {
     const ctx = gsap.context(() => {
       gsap.utils.toArray('[data-theme]').forEach(el => {
         const [bg, fg, mu, a] = THEMES[el.dataset.theme]
-        const go = () => gsap.to(html, { '--bg': bg, '--fg': fg, '--mu': mu, '--ac': a, duration: reduce ? 0 : 1.5, ease: 'sine.inOut', overwrite: true })
+        const go = () => gsap.to(html, { '--bg': bg, '--fg': fg, '--mu': mu, '--ac': a, duration: reduce ? 0 : 1.1, ease: 'power2.inOut', overwrite: true })
         ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onEnter: go, onEnterBack: go })
       })
       gsap.utils.toArray('section[id]').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 50%', end: 'bottom 50%', onToggle: s => s.isActive && setActive(el.id) }))
@@ -105,8 +105,8 @@ export default function App() {
       // opening: a pixel boy sprints across a night skyline (the loader), then the curtain splits onto the hero
       lenis.current?.stop()
       const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: () => { heroReady = true } })
-        .from('.hero .ch', { yPercent: 120, rotate: 2, opacity: 0, duration: 1.6, stagger: 0.04 })
-        .from('.orbit-face', { scale: 1.15, opacity: 0, duration: 1.8, ease: 'expo.out' }, 0.1)
+        .from('.hero .ch', { yPercent: 130, rotate: 4, duration: 1.4, stagger: 0.045 })
+        .from('.orbit-face', { scale: 1.3, opacity: 0, duration: 1.4, ease: 'steps(8)' }, 0)
         .from('.hero-sub, .hero-meta li', { opacity: 0, y: 16, duration: 1, stagger: 0.1 }, '-=0.9')
         .from('.nav nav button', { y: -16, opacity: 0, duration: 0.8, stagger: 0.06 }, '-=1.2')
       const exit = gsap.timeline({ paused: true, onComplete: () => lenis.current?.start() })
@@ -147,7 +147,7 @@ export default function App() {
         gsap.fromTo(el.querySelector('.shot-in'), { y: -24 }, { y: 24, ease: 'none', scrollTrigger: { trigger: el, scrub: true } })
         gsap.fromTo(el, { scale: 0.92 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, scrub: true, start: 'top bottom', end: 'center 60%' } })
         const cv = el.querySelector('.pxi'), o = { t: 0 }; cv.__px.set(0.03) // resolves from chunky pixels to the full picture
-        gsap.to(o, { t: 1, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => cv.__px.set(0.03 * Math.pow(1 / 0.03, o.t)) })
+        gsap.to(o, { t: 1, duration: 1.6, ease: 'steps(8)', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => cv.__px.set(0.03 * Math.pow(1 / 0.03, o.t)) })
       })
       gsap.utils.toArray('.ch-text > :not(.chapter-name)').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' } }))
       gsap.utils.toArray('.chapter-name').forEach((el, i) => {
@@ -157,8 +157,8 @@ export default function App() {
       gsap.utils.toArray('.chips').forEach(ul => gsap.from(ul.children, { y: 14, opacity: 0, duration: 0.7, stagger: 0.05, ease: 'power3.out', scrollTrigger: { trigger: ul, start: 'top 92%' } }))
       gsap.utils.toArray('.facts').forEach(dl => gsap.from(dl.children, { x: -20, opacity: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: dl, start: 'top 92%' } }))
       gsap.utils.toArray('[data-n]').forEach(el => { const o = { v: 0 }; gsap.to(o, { v: +el.dataset.n, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 92%' }, onUpdate: () => { el.textContent = Math.round(o.v) } }) })
-      const sk = { v: 0 }, setSkew = gsap.quickSetter('.shot-in', 'skewY', 'deg'), clampSk = gsap.utils.clamp(-2.5, 2.5)
-      ScrollTrigger.create({ onUpdate: self => { const v = clampSk(self.getVelocity() / -520); if (Math.abs(v) > Math.abs(sk.v)) { sk.v = v; gsap.to(sk, { v: 0, duration: 1.1, ease: 'power3', overwrite: true, onUpdate: () => setSkew(sk.v) }) } } })
+      const sk = { v: 0 }, setSkew = gsap.quickSetter('.shot-in', 'skewY', 'deg'), clampSk = gsap.utils.clamp(-5, 5)
+      ScrollTrigger.create({ onUpdate: self => { const v = clampSk(self.getVelocity() / -300); if (Math.abs(v) > Math.abs(sk.v)) { sk.v = v; gsap.to(sk, { v: 0, duration: 0.8, ease: 'power3', overwrite: true, onUpdate: () => setSkew(sk.v) }) } } })
 
       gsap.from('.up li', { y: 60, opacity: 0, duration: 1.1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.up', start: 'top 85%' } })
       gsap.fromTo('.cl-logo', { y: 24 }, { y: -24, ease: 'none', scrollTrigger: { trigger: '.cl', scrub: true, start: 'top 90%', end: 'bottom 10%' } })
@@ -191,18 +191,6 @@ export default function App() {
       }
       gsap.from('.index li', { x: -30, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.index', start: 'top 85%' } })
       gsap.from('.runner', { opacity: 0, y: 30, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 95%' } })
-      const art = document.querySelector('.cl-art'), lens = document.querySelector('.cl-lens')
-      if (art && lens) { // liquid-glass lens that drifts over the emblem and follows the pointer
-        let hover = false, on = false, t = 0
-        const lqx = gsap.quickTo(lens, 'x', { duration: 1.1, ease: 'power2' }), lqy = gsap.quickTo(lens, 'y', { duration: 1.1, ease: 'power2' })
-        const tickLens = (_, dms) => { if (!on || hover) return; t += dms / 1000; const R = art.offsetWidth * 0.3; lqx(Math.cos(t * 0.6) * R); lqy(Math.sin(t * 0.9) * R * 0.7) }
-        gsap.ticker.add(tickLens); cleanups.push(() => gsap.ticker.remove(tickLens))
-        const turb = document.querySelector('#liquid feTurbulence'), tw = turb ? gsap.to(turb, { attr: { baseFrequency: '0.02 0.012' }, duration: 5, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true }) : null
-        ScrollTrigger.create({ trigger: art, onToggle: s => { on = s.isActive; s.isActive ? tw?.play() : tw?.pause() } })
-        art.addEventListener('mouseenter', () => { hover = true }, { signal: ac.signal })
-        art.addEventListener('mousemove', e => { const r = art.getBoundingClientRect(); lqx(e.clientX - r.left - r.width / 2); lqy(e.clientY - r.top - r.height / 2) }, { signal: ac.signal })
-        art.addEventListener('mouseleave', () => { hover = false }, { signal: ac.signal })
-      }
       mm = gsap.matchMedia()
       mm.add('(min-width: 900px)', () => { // the versatility section: pinned, scrolls sideways while the boy runs along the bottom
         const sec = document.querySelector('.hats'), track = document.querySelector('.hats-track')
@@ -226,20 +214,15 @@ export default function App() {
           gsap.to(el.querySelector('.chapter-in'), { scale: 0.92, opacity: 0.25, transformOrigin: '50% 0%', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
         })
       })
-      const io = new IntersectionObserver(es => es.forEach(e => { e.target.style.animationPlayState = e.isIntersecting ? 'running' : 'paused' }), { rootMargin: '120px' })
-      document.querySelectorAll('.cube, .cl-spin, .o-spin.slow, .cl-blobs i, .splash').forEach(n => io.observe(n)); cleanups.push(() => io.disconnect())
       requestAnimationFrame(() => ScrollTrigger.refresh()); document.fonts?.ready.then(() => ScrollTrigger.refresh())
     }, root)
-    return () => { cleanups.forEach(f => f()); clearTimeout(introTimer); stopIntro?.(); stopRunner(); ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
+    return () => { clearTimeout(introTimer); stopIntro?.(); stopRunner(); ac.abort(); mm?.revert(); ctx.revert(); if (tick) gsap.ticker.remove(tick); lenis.current?.destroy() }
   }, [])
 
-  const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el, { duration: 1.9, easing: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 }) : el.scrollIntoView() }
+  const go = id => { setOpen(false); const el = document.getElementById(id); lenis.current ? lenis.current.scrollTo(el, { duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) }) : el.scrollIntoView() }
 
   return (
     <div ref={root}>
-      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
-        <filter id="liquid" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G" /></filter>
-      </svg>
       <div className="curtain" aria-hidden="true">
         <div className="cp cp-top" /><div className="cp cp-bot" />
         <div className="cmark">
@@ -250,7 +233,7 @@ export default function App() {
       </div>
       <a className="skip" href="#about">Skip to content</a>
       <header className="nav">
-        <button className="brand" onClick={() => go('top')} aria-label="Back to top"><img className="brand-pfp" src="/hero.webp" width="64" height="64" alt="" /></button>
+        <button className="brand" onClick={() => go('top')} aria-label="Back to top"><img className="brand-pfp" src="/pfp.png" width="64" height="64" alt="" /></button>
         <button className="menu-btn" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
         <nav id="nav" className={open ? 'open' : ''} aria-label="Primary">
           {sections.slice(1).map(([id, l]) => <button key={id} onClick={() => go(id)} aria-current={active === id ? 'true' : undefined}>{l}</button>)}
@@ -271,7 +254,7 @@ export default function App() {
             <div className="o-spin"><PixelRing className="or1" r={30} /></div>
             <div className="o-spin slow"><PixelRing className="or2" r={34} dashed /></div>
             <div className="orbit-face">
-              <img className="orbit-real" src="/hero.webp" width="800" height="800" alt="Portrait of Subhojit Chakraborty" />
+              <img className="orbit-real" src="/pfp.png" width="568" height="568" alt="Portrait of Subhojit Chakraborty" />
             </div>
           </div>
           <div className="hero-fade">
@@ -395,8 +378,6 @@ export default function App() {
               <div className="cl-spin" aria-hidden="true"><PixelRing className="cr1" r={30} /><b className="cl-dot" /></div>
               <div className="cl-spin rev" aria-hidden="true"><PixelRing className="cr2" r={34} dashed /></div>
               <a href={profile.labs} target="_blank" rel="noopener noreferrer" aria-label="Visit the Curiosity Labs website" className="cl-logo-link"><img className="cl-logo" src="/curiosity-circle.webp" width="800" height="800" alt="Curiosity Labs logo" /></a>
-              <div className="cl-bezel" aria-hidden="true" />
-              <div className="cl-lens" aria-hidden="true" />
             </div>
             <div className="cl-text">
               <p className="kicker">Co-founder</p>
