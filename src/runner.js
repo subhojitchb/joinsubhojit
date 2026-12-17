@@ -117,9 +117,9 @@ export function startRunner(canvas, { reduce = false, world = 'end', scale = 1, 
   const ctx = canvas.getContext('2d'), sc = document.createElement('canvas'), sctx = sc.getContext('2d')
   let W = 0, bs = [], ev = [], boy, raf = 0, running = false, last = 0, frame = 0, dust = [], dead = false, imgs = null, tex = {}, seed = 1, clock = 0, speed = 150, fast = 1
   const parts = (hx, hy, p) => {
-    const leg = (img, g, ang, up) => { ctx.save(); ctx.translate(hx + g.rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, g.ox, g.oy); ctx.restore() }
+    const leg = (img, g, ang, up) => { ctx.save(); ctx.translate(hx - g.rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.scale(-1, 1); ctx.drawImage(img, -(g.ox + img.width), g.oy); ctx.restore() } // the art faces left, so it is mirrored to run right
     leg(imgs.legR, SPR.legR, p.l2, p.u2); leg(imgs.legL, SPR.legL, p.l1, p.u1)
-    ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.drawImage(imgs.body, SPR.bx, SPR.by); ctx.restore()
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.scale(-1, 1); ctx.drawImage(imgs.body, -(SPR.bx + imgs.body.width), SPR.by); ctx.restore()
   }
   function drawBoy() {
     if (!imgs || !boy) return
@@ -177,9 +177,9 @@ export function startRunner(canvas, { reduce = false, world = 'end', scale = 1, 
 }
 
 function paintParts(ctx, imgs, hx, hy, p) {
-  const leg = (img, g, ang, up) => { ctx.save(); ctx.translate(hx + g.rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.drawImage(img, g.ox, g.oy); ctx.restore() }
+  const leg = (img, g, ang, up) => { ctx.save(); ctx.translate(hx - g.rx, hy - Math.round(up)); ctx.rotate(-ang * D); ctx.scale(-1, 1); ctx.drawImage(img, -(g.ox + img.width), g.oy); ctx.restore() } // the art faces left, so it is mirrored to run right
   leg(imgs.legR, SPR.legR, p.l2, p.u2); leg(imgs.legL, SPR.legL, p.l1, p.u1)
-  ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.drawImage(imgs.body, SPR.bx, SPR.by); ctx.restore()
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(p.lean * D); ctx.scale(-1, 1); ctx.drawImage(imgs.body, -(SPR.bx + imgs.body.width), SPR.by); ctx.restore()
 }
 
 // A scroll-driven runner: the boy runs in place while the world (street lamps, skyline, hurdles) scrolls with the page.
